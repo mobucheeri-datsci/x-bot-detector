@@ -240,12 +240,7 @@ The live extension's only observed misclassifications (Al Jazeera at 84/100, CNN
 5. Cross-platform generalisation to Instagram, Threads, Reddit, or YouTube.
 6. Find and test more recent datasets that would more likely record LLM-driven bot behaviours across the features.
 
-## Screenshots and Demo
-
-### Demo Video
-A 3-minute walkthrough of the extension in action: https://www.loom.com/share/f40e6a858c684b91973baff2f7c30e11
-
-### Screenshots
+## Screenshots
 
 Thread scan on a reply section, with coloured dots next to flagged usernames, coloured left-borders on flagged replies, and a summary panel at the bottom right:
 
