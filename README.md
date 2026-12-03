@@ -215,9 +215,7 @@ x-bot-detector/
 │   ├── report/
 │   ├── background/
 │   └── icons/
-├── notebooks/analysis.ipynb
-├── README-report.pdf
-└── X Bot Detection_ Presentation.pdf
+└── notebooks/analysis.ipynb
 ```
 
 The `data/` and `models/` folders are created locally when you run the pipeline and are not committed.
@@ -268,6 +266,7 @@ The MIT License covers the code, notebook, Dockerfile and extension files writte
 | all-MiniLM-L6-v2 (Sentence-Transformers) | Not included. Downloaded by `src/embed_bios.py` for the ablation only. | Apache-2.0. |
 | Trained XGBoost weights | Hosted in the Hugging Face Space, not in this repository. | See below. |
 | README screenshots | Hosted on GitHub. They show the X interface and public profiles. | Excluded from the MIT License. |
+| Extension icons | Created by the author with the help of an AI assistant. No third-party artwork was knowingly used. | Released with the project under the MIT License. |
 
 The trained XGBoost weights were fitted on data released under CC BY-SA 3.0. Whether ShareAlike applies to a trained model is unsettled, so the weights are not released under the MIT License. If you redistribute them, credit airt-ml and keep them under CC BY-SA 3.0 terms.
 
