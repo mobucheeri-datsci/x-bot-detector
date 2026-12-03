@@ -98,12 +98,12 @@ MGTAB (Shi et al., 2023, arXiv:2301.01123) is a published bot detection dataset 
 
 | Model | F1 on MGTAB |
 |---|---|
-| Random Forest (Shi et al., 2023) | ~0.84 |
-| GCN (Shi et al., 2023) | ~0.86 |
-| RGT (Shi et al., 2023) | ~0.89 |
+| Random Forest (Shi et al., 2023, Table 5) | 0.868 |
+| GCN (Shi et al., 2023, Table 5) | 0.783 |
+| RGT (Shi et al., 2023, Table 5) | 0.904 |
 | XGBoost (this project) | 0.8364 |
 
-The XGBoost approach lands at MGTAB's published Random Forest baseline. The graph-based models (GCN, RGT) pull ahead by 3 to 6 F1 points because they use the multi-relational graph, which a browser extension cannot see at inference. Implementation in `src/mgtab_eval.py`.
+XGBoost sits about 3 F1 points below the published Random Forest baseline on the same features. The graph-based models split. GCN scores lower than XGBoost, while RGT is about 7 points higher, and the authors report that graph-based approaches are generally more effective and improve with multiple relations. A browser extension cannot see that relational graph at inference. The comparison is approximate because the paper does not state how F1 is averaged. Implementation in `src/mgtab_eval.py`.
 
 ## Ablation: Sentence-BERT Bio Embeddings
 I tested whether richer bio representations help. I generated 384-dimensional Sentence-BERT embeddings (Reimers and Gurevych, 2019) for every bio in the dataset using `all-MiniLM-L6-v2` and concatenated them with the 37 numeric features for a fused XGBoost model.
@@ -226,7 +226,7 @@ The `data/` and `models/` folders are created locally when you run the pipeline 
 ### Limitations
 The dataset is from 2018 to 2020 and contains no modern LLM-driven bot accounts. Performance on current-day ChatGPT-style bots is an open question.
 
-The deployed model only sees profile-level features. It cannot use the social graph or a full tweet history, both of which are known to help. Graph-based models on MGTAB reach 0.86 to 0.89 F1 partly because they have access to the relational graph.
+The deployed model only sees profile-level features. It cannot use the social graph or a full tweet history, both of which are known to help. On MGTAB the strongest graph-based model (RGT, 0.904 F1) scores about 3.6 points above the Random Forest baseline (0.868), but graph-based models are not uniformly better (GCN, 0.783), and the authors link the gains to the relational graph, which the extension cannot see.
 
 The Sentence-BERT bio embedding ablation regressed against the baseline (see Evaluation). Improving bio-text modelling for short or empty bios is an open question.
 
