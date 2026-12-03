@@ -235,7 +235,7 @@ The live extension's only observed misclassifications (Al Jazeera at 84/100, CNN
 ### Future Work
 1. Scraper fixes for the live extension. Recovering follower count and account age from X's hover cards would resolve the Al Jazeera and CNN errors.
 2. Tweet content features. The current dataset has bios but no tweet histories.
-3. Graph neural networks. GNNs sit a few F1 points above feature-only models on TwiBot-22 (Feng et al., 2022) and MGTAB, but the graph data is not available to a browser extension at inference time.
+3. Graph neural networks. The strongest graph-based detectors reported on TwiBot-22 (Feng et al., 2022) and MGTAB (Shi et al., 2023) can outperform feature-only baselines, although the margin depends on the model and benchmark, and the graph data is not available to a browser extension at inference time.
 4. Temporal behavioural signals from visible tweet timestamps on a profile page.
 5. Cross-platform generalisation to Instagram, Threads, Reddit, or YouTube.
 6. Find and test more recent datasets that would more likely record LLM-driven bot behaviours across the features.
@@ -249,11 +249,11 @@ A 3-minute walkthrough of the extension in action: https://www.loom.com/share/f4
 
 Thread scan on a reply section, with coloured dots next to flagged usernames, coloured left-borders on flagged replies, and a summary panel at the bottom right:
 
-<img width="720" alt="Thread scan with dots next to reply usernames, red and orange left-borders on flagged replies, and a summary panel" src="https://github.com/user-attachments/assets/a5848a5d-632b-486a-a1ac-2171823472e3" />
+<img width="720" alt="Thread scan with dots next to reply usernames, red and orange left-borders on flagged replies, and a summary panel" src="https://github.com/user-attachments/assets/fdd5c7cd-3d2f-4c8b-bb7c-ee5383d56f45" />
 
 Full report view, opened in a new tab from the thread panel, with flag distribution, most common reasons, and table of flagged accounts:
 
-<img width="720" alt="Full thread scan report showing 21 typical, 2 possibly suspicious, 6 suspicious, a flag distribution chart, common flagging reasons, and a table of flagged handles" src="https://github.com/user-attachments/assets/bea6b1e4-e87b-4f01-9339-11ca349a3391" />
+<img width="720" alt="Full thread scan report showing 21 typical, 2 possibly suspicious, 6 suspicious, a flag distribution chart, common flagging reasons, and a table of flagged handles" src="https://github.com/user-attachments/assets/24af9fc5-66e2-4e40-bea9-58de9e5b66aa" />
 
 Toolbar popup on a thread page, summarising the scan across all replies:
 
