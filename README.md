@@ -256,6 +256,8 @@ Toolbar popup on a thread page, summarising the scan across all replies:
 
 ## License and Acknowledgments
 ### License
+The source code is licensed under the MIT License. The training datasets are subject to their own terms.
+
 The training dataset (`twitter_human_bots.csv` from airt-ml) is distributed under CC BY-SA 3.0 and is not redistributed in this repository; it downloads from Hugging Face on first run. MGTAB (Liu et al., 2023) is distributed under its own terms by the original authors.
 
 ### Acknowledgments
