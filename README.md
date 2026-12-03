@@ -91,14 +91,16 @@ I built a custom benchmark of 50 verified organisation accounts (15 news, 10 tec
 
 Given complete metadata, the model scores all 50 organisations as HUMAN, with no org scoring above 50/100. A secondary news-organisation override in the extension only shifts the score on 2 accounts (NFL, F1), and neither shift flips the classification. The benchmark clears the model and points at the DOM scraping path in `content.js` as the actual source of the live CNN and Al Jazeera errors. That is the next item in Future Work.
 
+The benchmark script `src/orgs_eval.py` stores masked stand-ins for each account's bio. Each stand-in keeps the word count, length, hashtag and mention counts and keyword flags of the real bio, so the model inputs derived from the bio are unchanged and no X profile text is republished.
+
 ### External Validation on MGTAB
-MGTAB (Liu et al., 2023, arXiv:2301.01123) is a published bot detection dataset with 10,199 expert-annotated users and 788 pre-extracted features per user. I trained the same XGBoost architecture on MGTAB's features to see how the approach transfers.
+MGTAB (Shi et al., 2023, arXiv:2301.01123) is a published bot detection dataset with 10,199 expert-annotated users and 788 pre-extracted features per user. I trained the same XGBoost architecture on MGTAB's features to see how the approach transfers.
 
 | Model | F1 on MGTAB |
 |---|---|
-| Random Forest (Liu et al., 2023) | ~0.84 |
-| GCN (Liu et al., 2023) | ~0.86 |
-| RGT (Liu et al., 2023) | ~0.89 |
+| Random Forest (Shi et al., 2023) | ~0.84 |
+| GCN (Shi et al., 2023) | ~0.86 |
+| RGT (Shi et al., 2023) | ~0.89 |
 | XGBoost (this project) | 0.8364 |
 
 The XGBoost approach lands at MGTAB's published Random Forest baseline. The graph-based models (GCN, RGT) pull ahead by 3 to 6 F1 points because they use the multi-relational graph, which a browser extension cannot see at inference. Implementation in `src/mgtab_eval.py`.
@@ -143,6 +145,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+#### Word vectors (BiGRU-LSTM and CNN-BiLSTM)
+Download `glove.twitter.27B.zip` from the [Stanford GloVe page](https://nlp.stanford.edu/projects/glove/), which releases the vectors under the Public Domain Dedication and License v1.0. Place `glove.twitter.27B.200d.txt` in `data/raw/glove/`.
+
 #### Train and Evaluate
 ```bash
 python src/data.py
@@ -160,6 +165,8 @@ python src/train.py
 ```
 
 #### External Validation on MGTAB
+MGTAB is released under CC BY-NC-ND 4.0, so use it for non-commercial research only.
+
 ```bash
 pip install gdown
 mkdir -p data/raw/mgtab && cd data/raw/mgtab
@@ -182,14 +189,16 @@ Trained checkpoints, the preprocessed dataset, the SBERT embedding cache, and MG
 ## Repo Structure
 
 ```
-twitter-bot-detector/
+x-bot-detector/
 ├── README.md
+├── LICENSE
+├── PRIVACY.md
+├── Dockerfile
 ├── requirements.txt
 ├── .gitignore
-├── data/
-│   ├── raw/twitter_human_bots.csv
-│   └── processed/processed.pt
-├── models/checkpoints/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   └── workflows/keepalive.yml
 ├── src/
 │   ├── config.py
 │   ├── data.py
@@ -203,11 +212,15 @@ twitter-bot-detector/
 │   ├── manifest.json
 │   ├── content/
 │   ├── popup/
+│   ├── report/
 │   ├── background/
 │   └── icons/
-├── X Bot Detection_ Presentation.pdf
-└── notebooks/analysis.ipynb
+├── notebooks/analysis.ipynb
+├── README-report.pdf
+└── X Bot Detection_ Presentation.pdf
 ```
+
+The `data/` and `models/` folders are created locally when you run the pipeline and are not committed.
 
 ## Limitations and Future Work
 ### Limitations
@@ -256,13 +269,29 @@ Toolbar popup on a thread page, summarising the scan across all replies:
 
 ## License and Acknowledgments
 ### License
-The source code is licensed under the MIT License. The training datasets are subject to their own terms.
+The source code in this repository is released under the [MIT License](LICENSE). Copyright (c) 2026 Mohamed Bucheeri.
 
-The training dataset (`twitter_human_bots.csv` from airt-ml) is distributed under CC BY-SA 3.0 and is not redistributed in this repository; it downloads from Hugging Face on first run. MGTAB (Liu et al., 2023) is distributed under its own terms by the original authors.
+The MIT License covers the code, notebook, Dockerfile and extension files written for this project. It does not cover the data, model weights, screenshots or third-party material below, which keep their own terms.
+
+| Material | Status | Terms |
+|---|---|---|
+| twitter-human-bots (airt-ml) | Not included. Downloaded from Hugging Face on first run. | CC BY-SA 3.0, as declared on the dataset page. The uploader gives no source for the data. |
+| MGTAB (Shi et al., 2023) | Not included. Downloaded by `src/mgtab_eval.py` for external validation only. | CC BY-NC-ND 4.0, non-commercial use only. |
+| GloVe Twitter vectors (Stanford NLP) | Not included. Needed only to retrain the BiGRU-LSTM and CNN-BiLSTM models. | Public Domain Dedication and License v1.0. |
+| all-MiniLM-L6-v2 (Sentence-Transformers) | Not included. Downloaded by `src/embed_bios.py` for the ablation only. | Apache-2.0. |
+| Trained XGBoost weights | Hosted in the Hugging Face Space, not in this repository. | See below. |
+| README screenshots | Hosted on GitHub. They show the X interface and public profiles. | Excluded from the MIT License. |
+
+The trained XGBoost weights were fitted on data released under CC BY-SA 3.0. Whether ShareAlike applies to a trained model is unsettled, so the weights are not released under the MIT License. If you redistribute them, credit airt-ml and keep them under CC BY-SA 3.0 terms.
+
+Dataset credit: airt-ml, `twitter-human-bots`, https://huggingface.co/datasets/airt-ml/twitter-human-bots, licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Changes made: cleaning, feature engineering and a train/validation/test split. No raw data is redistributed in this repository.
+
+X and the X logo are trademarks of their owner. This project is independent and is not affiliated with or endorsed by X.
 
 ### Acknowledgments
 - airt-ml for publishing the `twitter-human-bots` dataset on Hugging Face.
-- Liu et al. (2023) for making the MGTAB dataset and baselines public.
+- Shi et al. (2023) for making the MGTAB dataset and baselines public.
+- Stanford NLP for the GloVe Twitter word vectors (Pennington, Socher and Manning, 2014).
 - The authors of the libraries used in this project: PyTorch, XGBoost, scikit-learn, pandas, NumPy, FastAPI, Hugging Face `datasets`, and Sentence-Transformers.
 
 ## References
@@ -290,13 +319,13 @@ Imperva (2024). *2024 Bad Bot Report*. Available at: https://www.imperva.com/res
 
 Kim, Y. (2014). 'Convolutional neural networks for sentence classification'. *Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP)*, pp. 1746 to 1751.
 
-Liu, C., Wang, T., Zhou, X., Liu, J., Yu, X., Zhao, Y. and Lin, X. (2023). 'MGTAB: A multi-relational graph-based Twitter account detection benchmark'. *arXiv preprint*, arXiv:2301.01123.
-
 Pennington, J., Socher, R. and Manning, C. (2014). 'GloVe: Global vectors for word representation'. *Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP)*, pp. 1532 to 1543.
 
 Reimers, N. and Gurevych, I. (2019). 'Sentence-BERT: Sentence embeddings using Siamese BERT-networks'. *Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP)*, pp. 3982 to 3992.
 
 Shao, C., Ciampaglia, G.L., Varol, O., Yang, K.C., Flammini, A. and Menczer, F. (2018). 'The spread of low-credibility content by social bots'. *Nature Communications*, 9(1), p. 4787.
+
+Shi, S., Qiao, K., Chen, J., Yang, S., Yang, J., Song, B., Wang, L. and Yan, B. (2023). 'MGTAB: A multi-relational graph-based Twitter account detection benchmark'. *arXiv preprint*, arXiv:2301.01123.
 
 Shwartz-Ziv, R. and Armon, A. (2022). 'Tabular data: Deep learning is not all you need'. *Information Fusion*, 81, pp. 84 to 90.
 
