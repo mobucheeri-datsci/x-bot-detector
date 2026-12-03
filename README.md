@@ -247,14 +247,6 @@ A 3-minute walkthrough of the extension in action: https://www.loom.com/share/f4
 
 ### Screenshots
 
-Profile panel on an X user profile, with per-feature contributions in percentages:
-
-<img width="720" alt="Profile panel on Elon Musk's profile bot score and percentage-based contribution breakdown" src="https://github.com/user-attachments/assets/89255eb2-a180-49d6-a1f8-b642c895a241" />
-
-Toolbar popup with the same breakdown:
-
-<img width="386" alt="Toolbar popup with bot score and per-feature contribution breakdown" src="https://github.com/user-attachments/assets/6ff075a2-0d64-43df-bb78-3a161020a588" />
-
 Thread scan on a reply section, with coloured dots next to flagged usernames, coloured left-borders on flagged replies, and a summary panel at the bottom right:
 
 <img width="720" alt="Thread scan with dots next to reply usernames, red and orange left-borders on flagged replies, and a summary panel" src="https://github.com/user-attachments/assets/a5848a5d-632b-486a-a1ac-2171823472e3" />
