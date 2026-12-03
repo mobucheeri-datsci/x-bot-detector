@@ -42,3 +42,10 @@ runs/
 
 # OS
 Thumbs.db
+
+# Local-only assets (may contain real account handles or old copies)
+screenshots/
+README-copies/
+chrome-webstore-icons/
+chrome-webstore-imgs/
+*.zip
