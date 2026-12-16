@@ -11,7 +11,7 @@ same library versions give the same model. With --check, the script fails
 unless its predictions on the golden profiles match the stored values, which is
 how the Docker build proves it produced the expected model.
 
-Only numpy, pandas and xgboost are needed, so this runs inside the API image
+Only numpy, pandas, scikit-learn and xgboost are needed, so this runs inside the API image
 build without the research dependencies.
 """
 

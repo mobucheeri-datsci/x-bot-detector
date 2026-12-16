@@ -1,0 +1,5 @@
+# Tests: pip install -r requirements-api.txt -r requirements-train.txt -r requirements-dev.txt
+-r requirements-api.txt
+-r requirements-train.txt
+pytest==9.2.0
+httpx==0.29.0
