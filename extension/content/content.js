@@ -1,269 +1,219 @@
 (function () {
   "use strict";
+  const xpage = globalThis.XBD.xpage;
+
+  const HEADER_WAIT_MS = 8000;
+  const POLL_MS = 300;
+
   let lastUrl = "";
-  let latestResult = null;
-  const observer = new MutationObserver(() => {
+  let generation = 0; // increases on every navigation, so stale work is dropped
+  let state = { status: "idle" };
+
+  new MutationObserver(() => {
     if (location.href !== lastUrl) {
       lastUrl = location.href;
-      latestResult = null;
       onNavigate();
     }
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
+  }).observe(document.body, { childList: true, subtree: true });
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type === "GET_RESULT") {
-      if (latestResult) {
-        sendResponse({ success: true, data: latestResult });
-      } else {
-        const username = currentUsername();
-        if (!username) {
-          sendResponse({ success: false, error: "Not on a profile page" });
-          return false;
-        }
-        scrapeAndPredict(username, (response) => sendResponse(response));
-        return true;
-      }
+      sendResponse({ success: true, state });
+      return false;
     }
+    return false;
   });
 
-  function currentUsername() {
-    const match = location.pathname.match(/^\/([A-Za-z0-9_]+)\/?$/);
-    if (!match) return null;
-    const username = match[1];
-    const reserved = [
-      "home", "explore", "search", "notifications", "messages",
-      "settings", "i", "compose", "hashtag",
-    ];
-    if (reserved.includes(username.toLowerCase())) return null;
-    return username;
-  }
-
   function onNavigate() {
-    const username = currentUsername();
-    if (!username) return;
-    setTimeout(() => scrapeAndPredict(username), 2000);
+    const myGeneration = ++generation;
+    removePanel();
+    const aboutMatch = location.pathname.match(/^\/([A-Za-z0-9_]{1,15})\/about\/?$/);
+    if (aboutMatch) {
+      state = { status: "not_profile" };
+      waitFor(() => readAboutPage(aboutMatch[1]), myGeneration);
+      return;
+    }
+    const handle = xpage.profileHandleFromPath(location.pathname);
+    if (!handle) {
+      state = { status: "not_profile" };
+      return;
+    }
+    state = { status: "reading", handle };
+    waitFor(() => {
+      const result = xpage.readProfile(handle);
+      return result.ready ? result : null;
+    }, myGeneration).then((result) => {
+      if (myGeneration !== generation) return;
+      if (!result) {
+        // The header never appeared: suspended, protected, missing, or X changed its page.
+        state = { status: "unreadable", handle };
+        return;
+      }
+      handleProfile(handle, result, myGeneration);
+    });
   }
 
-  function parseNumber(text) {
-    if (!text) return 0;
-    const cleaned = text.replace(/[,\s]/g, "");
-    const match = cleaned.match(/^([\d.]+)\s*([KMB]?)/i);
-    if (!match) return 0;
-    let num = parseFloat(match[1]);
-    if (isNaN(num)) return 0;
-    const suffix = (match[2] || "").toUpperCase();
-    if (suffix === "K") num *= 1_000;
-    else if (suffix === "M") num *= 1_000_000;
-    else if (suffix === "B") num *= 1_000_000_000;
-    return Math.round(num);
+  function waitFor(read, myGeneration) {
+    const deadline = Date.now() + HEADER_WAIT_MS;
+    return new Promise((resolve) => {
+      const tick = () => {
+        if (myGeneration !== generation) return resolve(null);
+        const value = read();
+        if (value) return resolve(value);
+        if (Date.now() > deadline) return resolve(null);
+        setTimeout(tick, POLL_MS);
+      };
+      tick();
+    });
   }
 
-  function scrapeProfile(username) {
-    const profile = {
-      username,
-      display_name: "",
-      bio: "",
-      followers_count: 0,
-      following_count: 0,
-      tweet_count: 0,
-      favourites_count: 0,
-      listed_count: 0,
-      account_age_days: 365,
-      recent_tweets: [],
-      has_default_avatar: false,
-      is_verified: false,
-      url: "",
+  async function handleProfile(handle, result, myGeneration) {
+    const about = await readAboutFacts(handle);
+    const facts = { ...result.facts, ...about };
+
+    if (facts.automated_by) {
+      state = { status: "scored", handle, data: localResult(handle, "automated", "Says it is automated", [`This account labels itself as automated, run by @${facts.automated_by}.`]), facts };
+      injectPanel(state.data, facts);
+      return;
+    }
+    const required = ["followers_count", "following_count", "tweet_count"];
+    if (required.some((field) => result.profile[field] === null)) {
+      state = { status: "scored", handle, data: localResult(handle, "insufficient_data", "Not enough data", ["Not enough of this profile is visible to score it."]), facts };
+      injectPanel(state.data, facts);
+      return;
+    }
+
+    chrome.runtime.sendMessage({ type: "PREDICT", profile: result.profile }, (response) => {
+      if (chrome.runtime.lastError || myGeneration !== generation) return;
+      if (response && response.success) {
+        state = { status: "scored", handle, data: response.data, facts };
+        injectPanel(response.data, facts);
+      } else {
+        state = { status: "error", handle, error: (response && response.error) || "Could not score this profile." };
+      }
+    });
+  }
+
+  function localResult(handle, label, displayLabel, signals) {
+    return { username: handle, label, display_label: displayLabel, signals, bot_probability: null, contributions: null };
+  }
+
+  // ---------------------------------------------------------------- About this account
+
+  // Reads the page only when the user opens it. The "Account based in" row is never read.
+  function readAboutPage(handle) {
+    const lines = (document.body.innerText || "").split("\n").map((s) => s.trim()).filter(Boolean);
+    const after = (label) => {
+      const index = lines.findIndex((line) => line === label);
+      return index >= 0 && index + 1 < lines.length ? lines[index + 1] : null;
     };
-
-    const nameEl = document.querySelector('[data-testid="UserName"]');
-    if (nameEl) {
-      const spans = nameEl.querySelectorAll("span");
-      if (spans.length > 0) profile.display_name = spans[0].textContent || "";
-    }
-
-    const bioEl = document.querySelector('[data-testid="UserDescription"]');
-    if (bioEl) profile.bio = bioEl.textContent || "";
-
-    const links = document.querySelectorAll("a[href]");
-    for (const link of links) {
-      const href = link.getAttribute("href") || "";
-      const text = link.textContent || "";
-
-      if (href.endsWith("/verified_followers") || href.endsWith("/followers")) {
-        const n = parseNumber(text);
-        if (n > profile.followers_count) profile.followers_count = n;
-      } else if (href.endsWith("/following")) {
-        const n = parseNumber(text);
-        if (n > profile.following_count) profile.following_count = n;
-      }
-    }
-
-    const allSpans = document.querySelectorAll("span, div");
-    for (const el of allSpans) {
-      const text = (el.textContent || "").trim();
-      const m = text.match(/^([\d.,]+\s*[KMB]?)\s*posts?$/i);
-      if (m) {
-        const n = parseNumber(m[1]);
-        if (n > profile.tweet_count) profile.tweet_count = n;
-      }
-    }
-
-    const tweetEls = document.querySelectorAll('[data-testid="tweetText"]');
-    for (let i = 0; i < Math.min(tweetEls.length, 20); i++) {
-      profile.recent_tweets.push(tweetEls[i].textContent || "");
-    }
-
-    const joinedEl = Array.from(document.querySelectorAll("span")).find(
-      (el) => el.textContent && el.textContent.includes("Joined")
-    );
-    if (joinedEl) {
-      const dateStr = joinedEl.textContent.replace("Joined ", "");
-      try {
-        const joined = new Date(dateStr);
-        const days = Math.floor((Date.now() - joined.getTime()) / 86400000);
-        if (days > 0) profile.account_age_days = days;
-      } catch (e) {}
-    }
-
-    const verifiedEl = document.querySelector('[data-testid="icon-verified"]');
-    profile.is_verified = !!verifiedEl;
-
-    if (profile.tweet_count > 0 && profile.favourites_count === 0) {
-      profile.favourites_count = Math.round(profile.tweet_count * 1.5);
-    }
-
-    return profile;
+    if (!lines.includes("About this account")) return null;
+    const verified = after("Verified");
+    const facts = {
+      verified_since: verified && /^Since\s/.test(verified) ? verified.replace(/^Since\s+/, "") : null,
+      connected_via: after("Connected via"),
+      at: Date.now(),
+    };
+    chrome.storage.local.set({ ["about:" + handle.toLowerCase()]: facts });
+    return facts;
   }
 
-  function scrapeAndPredict(username, callback) {
-    const profile = scrapeProfile(username);
-
-    chrome.runtime.sendMessage(
-      { type: "PREDICT", profile },
-      (response) => {
-        if (response && response.success) {
-          latestResult = response.data;
-          injectRichPanel(response.data);
-        }
-        if (callback) callback(response);
-      }
-    );
+  async function readAboutFacts(handle) {
+    const key = "about:" + handle.toLowerCase();
+    const stored = await chrome.storage.local.get(key);
+    const facts = stored[key];
+    return facts ? { verified_since: facts.verified_since, connected_via: facts.connected_via } : {};
   }
 
-  const labelColors = { human: "#34C759", uncertain: "#FF9500", bot: "#FF3B30" };
-  const labelText = { human: "HUMAN", uncertain: "UNCERTAIN", bot: "BOT" };
+  // ---------------------------------------------------------------- panel
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    }[c]));
-  }
-
-  function buildLegendHtml(score, threshold, margin) {
-    const humanEnd = Math.max(0, Math.min(100, (threshold - margin) * 100));
-    const botStart = Math.max(0, Math.min(100, (threshold + margin) * 100));
-    const markerLeft = Math.max(0, Math.min(100, score));
-    return `
-      <div class="botdetect-legend">
-        <div class="botdetect-legend-track">
-          <div class="botdetect-legend-zone botdetect-legend-human" style="width:${humanEnd}%"></div>
-          <div class="botdetect-legend-zone botdetect-legend-uncertain" style="width:${botStart - humanEnd}%"></div>
-          <div class="botdetect-legend-zone botdetect-legend-bot" style="width:${100 - botStart}%"></div>
-          <div class="botdetect-legend-marker" style="left:${markerLeft}%"></div>
-        </div>
-        <div class="botdetect-legend-labels">
-          <span>0 human</span>
-          <span>${Math.round(threshold * 100)} threshold</span>
-          <span>100 bot</span>
-        </div>
-      </div>
-    `;
-  }
-
-  function buildContribColHtml(entries, direction) {
-    if (!entries || entries.length === 0) {
-      return `<div class="botdetect-empty">no strong signals</div>`;
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs || {})) {
+      if (key === "style") Object.assign(node.style, value);
+      else node.setAttribute(key, value);
     }
-    return entries.map((e) => {
-      const pct = Math.round(e.percentage || 0);
-      return `
-        <div class="botdetect-bar-row">
-          <div class="botdetect-bar-text">
-            <span class="botdetect-bar-desc">${escapeHtml(e.description || e.feature)}</span>
-            <span class="botdetect-bar-mag">${pct}%</span>
-          </div>
-          <div class="botdetect-bar-track">
-            <div class="botdetect-bar-fill botdetect-bar-${direction}" style="width:${pct}%"></div>
-          </div>
-          <div class="botdetect-bar-value">${escapeHtml(e.value)}</div>
-        </div>
-      `;
-    }).join("");
+    for (const child of children.flat()) {
+      if (child === null || child === undefined) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
   }
 
-  function injectRichPanel(data) {
-    const existing = document.getElementById("botdetect-panel");
+  function removePanel() {
+    const existing = document.getElementById("xbd-panel");
     if (existing) existing.remove();
-    const score = data.bot_score;
-    const label = data.label;
-    const color = labelColors[label] || "#8E8E93";
-    const threshold = typeof data.threshold === "number" ? data.threshold : 0.58;
-    const margin = typeof data.margin === "number" ? data.margin : 0.1;
-    const overrideHtml = data.override_applied === "news_org"
-      ? `<div class="botdetect-override">
-          <div class="botdetect-override-title">News organisation override</div>
-          <div class="botdetect-override-body">Verified, established, large-following organisation. Score capped to keep this account human.</div>
-        </div>`
-      : "";
-    const contribs = data.contributions || { toward_bot: [], toward_human: [] };
-    const panel = document.createElement("div");
-    panel.id = "botdetect-panel";
-    panel.className = "botdetect-panel";
-    panel.innerHTML = `
-      <div class="botdetect-panel-header">
-        <div class="botdetect-panel-brand">Bot Detector</div>
-        <div class="botdetect-panel-headline">
-          <div class="botdetect-panel-score" style="color:${color}">${score}<span class="botdetect-panel-of">/100</span></div>
-          <div class="botdetect-panel-badge" style="background:${color}">${labelText[label] || "--"}</div>
-        </div>
-      </div>
-      ${buildLegendHtml(score, threshold, margin)}
-      ${overrideHtml}
-      <div class="botdetect-panel-why">why this score</div>
-      <div class="botdetect-panel-grid">
-        <div class="botdetect-panel-col">
-          <div class="botdetect-panel-coltitle botdetect-panel-coltitle-bot">toward bot</div>
-          ${buildContribColHtml(contribs.toward_bot, "bot")}
-        </div>
-        <div class="botdetect-panel-col">
-          <div class="botdetect-panel-coltitle botdetect-panel-coltitle-human">toward human</div>
-          ${buildContribColHtml(contribs.toward_human, "human")}
-        </div>
-      </div>
-    `;
-
-    const nameEl = document.querySelector('[data-testid="UserName"]');
-    let target = null;
-    if (nameEl) {
-      let node = nameEl;
-      for (let i = 0; i < 6 && node; i++) {
-        node = node.parentElement;
-        if (node && node.querySelector('[data-testid="UserDescription"]')) {
-          target = node;
-          break;
-        }
-      }
-      if (!target) target = nameEl.parentElement;
-    }
-
-    if (target && target.parentElement) {
-      target.parentElement.insertBefore(panel, target.nextSibling);
-    } else {
-      const main = document.querySelector('main[role="main"]');
-      if (main) main.insertBefore(panel, main.firstChild);
-    }
   }
 
+  function scale(data) {
+    const pct = (v) => Math.max(0, Math.min(100, v * 100));
+    const low = pct(data.threshold - data.margin);
+    const high = pct(data.threshold + data.margin);
+    return el("div", { class: "xbd-scale", role: "img", "aria-label": `Score ${data.bot_score} out of 100. Unclear from ${Math.round(low)} to ${Math.round(high)}.` },
+      el("div", { class: "xbd-scale-track" },
+        el("div", { class: "xbd-scale-zone", style: { width: `${low}%` } }),
+        el("div", { class: "xbd-scale-zone", style: { width: `${high - low}%` } }),
+        el("div", { class: "xbd-scale-zone", style: { width: `${100 - high}%` } }),
+        el("div", { class: "xbd-scale-marker", style: { left: `${pct(data.bot_probability)}%` } })),
+      el("div", { class: "xbd-scale-labels", "aria-hidden": "true" },
+        el("span", { style: { width: `${low}%` } }, "Person-like"),
+        el("span", { style: { width: `${high - low}%` } }, "Unclear"),
+        el("span", { style: { width: `${100 - high}%` } }, "Automated")));
+  }
+
+  function bars(entries, direction) {
+    if (!entries || entries.length === 0) return [el("div", { class: "xbd-empty" }, "No strong signals")];
+    return entries.map((entry) => {
+      const pct = Math.round(entry.percentage || 0);
+      return el("div", { class: "xbd-bar" },
+        el("div", { class: "xbd-bar-text" },
+          el("span", {}, entry.description || entry.feature),
+          el("span", { class: "xbd-bar-value" }, entry.value)),
+        el("div", { class: "xbd-bar-track", role: "img", "aria-label": `${pct} percent of the explanation` },
+          el("div", { class: "xbd-bar-fill", "data-dir": direction, style: { width: `${pct}%` } })));
+    });
+  }
+
+  function factLines(data, facts) {
+    const lines = [];
+    if (facts.verified_since) lines.push(`Verified since ${facts.verified_since}, from About this account`);
+    if (facts.connected_via) lines.push(`Connected via ${facts.connected_via}`);
+    const names = { account_age_days: "join date", bio: "bio", verified_type: "checkmark type" };
+    const unknown = (data.missing_fields || []).map((f) => names[f]).filter(Boolean);
+    if (unknown.length) lines.push(`Not visible, so not used: ${unknown.join(", ")}`);
+    return lines;
+  }
+
+  function injectPanel(data, facts) {
+    removePanel();
+    const header = xpage.findProfileHeader(data.username);
+    if (!header || !header.parentElement) return;
+
+    const scored = typeof data.bot_probability === "number" && data.label !== "organization";
+    const contribs = data.contributions || { toward_bot: [], toward_human: [] };
+    const facts_ = factLines(data, facts);
+
+    const panel = el("section", { id: "xbd-panel", class: "xbd-panel", "data-theme": XBD.theme(), "data-label": data.label, "aria-label": "Bot Detector" },
+      el("div", { class: "xbd-panel-top" },
+        el("div", {},
+          el("div", { class: "xbd-eyebrow" }, "Bot Detector"),
+          el("div", { class: "xbd-verdict" }, data.display_label || "Unknown")),
+        scored ? el("div", { class: "xbd-score" }, el("strong", {}, String(data.bot_score)), " / 100") : null),
+      scored ? scale(data) : null,
+      el("ul", { class: "xbd-signals" }, (data.signals || []).map((s) => el("li", {}, s))),
+      scored ? el("details", { class: "xbd-why" },
+        el("summary", {}, "Why this score"),
+        el("div", { class: "xbd-why-grid" },
+          el("div", {}, el("div", { class: "xbd-why-title" }, "Toward automated"), bars(contribs.toward_bot, "bot")),
+          el("div", {}, el("div", { class: "xbd-why-title" }, "Toward person"), bars(contribs.toward_human, "human")))) : null,
+      facts_.length ? el("div", { class: "xbd-facts" }, facts_.map((line) => el("div", {}, line))) : null,
+      el("div", { class: "xbd-footer" },
+        el("span", {}, "An estimate from public profile numbers, not a verdict."),
+        el("a", { href: "https://github.com/mobucheeri-datsci/x-bot-detector/issues/new?template=inaccurate_score.yml", target: "_blank", rel: "noopener noreferrer" }, "Wrong score?")));
+
+    header.parentElement.insertBefore(panel, header.nextSibling);
+  }
+
+  lastUrl = location.href;
   onNavigate();
 })();
