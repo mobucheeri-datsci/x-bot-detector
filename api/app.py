@@ -238,6 +238,10 @@ def format_value(name: str, value: float) -> str:
         return f"{value:.1f}/day"
     if name in ("screen_name_length", "description_length"):
         return f"{int(value)} chars"
+    if value >= 1_000_000:
+        return f"{value / 1_000_000:.1f}M"
+    if value >= 1_000:
+        return f"{value / 1_000:.1f}K"
     if float(value).is_integer():
         return str(int(value))
     return f"{value:.2f}"
@@ -250,7 +254,8 @@ def explain(s: Scorer, row: list[float]) -> Contributions:
     toward_bot: list[Contribution] = []
     toward_human: list[Contribution] = []
     for idx, value in ranked:
-        if abs(value) < 0.01:
+        if abs(value) < 0.01 or math.isnan(row[idx]):
+            # Unknown fields still steer the model, but naming them as a reason confuses people.
             continue
         name = FEATURES[idx]
         entry = Contribution(

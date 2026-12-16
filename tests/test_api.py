@@ -74,3 +74,10 @@ def test_client_ip_uses_trusted_proxy_entry():
 
     req = SimpleNamespace(headers={"x-forwarded-for": "1.2.3.4, 9.9.9.9"}, client=None)
     assert client_ip(req) == "9.9.9.9"
+
+
+def test_explanations_skip_unknown_fields(client):
+    body = client.post("/predict", json={**NEW, "account_age_days": None, "bio": None, "verified_type": None}).json()
+    named = [e["feature"] for side in ("toward_bot", "toward_human") for e in body["contributions"][side]]
+    assert not set(named) & {"account_age_days", "statuses_per_day", "vetted_verification", "has_description", "description_length"}
+    assert all(e["value"] != "unknown" for side in ("toward_bot", "toward_human") for e in body["contributions"][side])

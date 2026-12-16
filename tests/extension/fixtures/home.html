@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Home / X</title>
+<style> body { margin:0; background: rgb(21, 32, 43); color: #f7f9f9; font-family: -apple-system, sans-serif; } main { width: 600px; margin: 0 auto; } article { padding: 12px 16px; border-bottom: 1px solid #38444d; } a { color: inherit; } </style>
+</head><body><main role="main" id="main">
+<article><a href="/newsroom">News Room</a> <div lang="en">A post with many replies.</div> <a href="/newsroom/status/111" id="open-thread">258 replies</a></article>
+</main>
+<script>
+  // Simulates X's single-page navigation: the URL changes without a page load.
+  const replies = [
+    ["newsroom", "A post with many replies."],
+    ["alice_w", "I disagree with this, the numbers from last year say otherwise."],
+    ["user48213377", "Great point! This is so important for everyone to understand today."],
+    ["bot_a1", "Great point! This is so important for everyone to understand today."],
+    ["bot_b2", "Great point!! This is so important for everyone to understand today"],
+    ["helper_ai", "As an AI language model, I cannot share personal opinions on this topic."],
+    ["noted", "This statistic is wrong and has been debunked many times. Readers added context"],
+    ["promo", "Promoted"],
+  ];
+  document.getElementById("open-thread").addEventListener("click", (event) => {
+    event.preventDefault();
+    history.pushState({}, "", "/newsroom/status/111");
+    const main = document.getElementById("main");
+    main.innerHTML = "";
+    for (const [handle, text] of replies) {
+      const article = document.createElement("article");
+      if (handle === "promo") { article.innerHTML = '<a href="/promo">Brand</a> <span>Ad</span> <div lang="en">Buy now</div>'; }
+      else { article.innerHTML = `<a href="/${handle}">${handle}</a> <a href="/${handle}/status/${Math.floor(Math.random()*1e9)}">3m</a> <div lang="en"></div>`; article.querySelector("[lang]").textContent = text; }
+      main.appendChild(article);
+    }
+  });
+</script></body></html>
