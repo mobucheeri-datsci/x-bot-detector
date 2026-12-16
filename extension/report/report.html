@@ -1,68 +1,32 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Thread Scan Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thread scan report, X Bot Detector</title>
   <link rel="stylesheet" href="report.css">
 </head>
 <body>
-  <div class="report-container">
-    <div class="report-header">
-      <div class="report-brand">Thread Scan Report</div>
-      <div class="report-source" id="report-source"></div>
-      <div class="report-timestamp" id="report-timestamp"></div>
-    </div>
-
-    <div class="report-summary">
-      <div class="report-stat report-stat-typical">
-        <div class="report-stat-num" id="stat-typical">0</div>
-        <div class="report-stat-label">typical</div>
+  <main class="page">
+    <header class="head">
+      <p class="eyebrow">X Bot Detector</p>
+      <h1>Thread scan report</h1>
+      <p class="meta" id="meta"></p>
+    </header>
+    <section class="summary" id="summary" aria-label="Summary"></section>
+    <section class="block" aria-labelledby="reasons-title">
+      <h2 id="reasons-title">Most common reasons</h2>
+      <div id="reasons"></div>
+    </section>
+    <section class="block" aria-labelledby="table-title">
+      <div class="block-head">
+        <h2 id="table-title">Accounts with signals</h2>
+        <div class="filters" role="group" aria-label="Filter accounts" id="filters"></div>
       </div>
-      <div class="report-stat report-stat-possibly">
-        <div class="report-stat-num" id="stat-possibly">0</div>
-        <div class="report-stat-label">possibly suspicious</div>
-      </div>
-      <div class="report-stat report-stat-suspicious">
-        <div class="report-stat-num" id="stat-suspicious">0</div>
-        <div class="report-stat-label">suspicious</div>
-      </div>
-      <div class="report-stat report-stat-total">
-        <div class="report-stat-num" id="stat-total">0</div>
-        <div class="report-stat-label">total scanned</div>
-      </div>
-    </div>
-
-    <div class="report-chart-wrap">
-      <div class="report-section-title">Flag distribution</div>
-      <div class="report-chart" id="chart"></div>
-    </div>
-
-    <div class="report-reasons-wrap">
-      <div class="report-section-title">Most common reasons</div>
-      <div class="report-reasons" id="reasons"></div>
-    </div>
-
-    <div class="report-table-wrap">
-      <div class="report-section-title">Flagged accounts</div>
-      <div class="report-table-controls">
-        <button class="report-filter-btn active" data-filter="all">All flagged</button>
-        <button class="report-filter-btn" data-filter="suspicious">Suspicious only</button>
-        <button class="report-filter-btn" data-filter="possibly_suspicious">Possibly suspicious only</button>
-      </div>
-      <table class="report-table" id="report-table">
-        <thead>
-          <tr>
-            <th>Handle</th>
-            <th>Flag</th>
-            <th>Reasons</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="report-tbody"></tbody>
-      </table>
-    </div>
-  </div>
-
+      <div class="table-wrap"><table id="table"><thead><tr><th scope="col">Account</th><th scope="col">Signals</th><th scope="col">Reasons</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+    <p class="note">These checks ran in your browser on what the thread showed at the time. They are signals to look into, not proof that an account is automated.</p>
+  </main>
   <script src="report.js"></script>
 </body>
 </html>

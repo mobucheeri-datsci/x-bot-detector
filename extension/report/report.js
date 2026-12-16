@@ -1,164 +1,95 @@
 (function () {
   "use strict";
+  const FLAG_TEXT = { suspicious: "Strong signals", possibly_suspicious: "Weak signals", typical: "No signals" };
+  const ORDER = ["suspicious", "possibly_suspicious", "typical"];
 
-  function getQueryParam(name) {
-    const url = new URL(location.href);
-    return url.searchParams.get(name);
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs || {})) {
+      if (key === "style") Object.assign(node.style, value);
+      else node.setAttribute(key, value);
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
   }
 
-  function render() {
-    const rawData = getQueryParam("data");
-    if (!rawData) {
-      document.body.innerHTML = '<div class="report-empty">No data passed to this report. Open it from the Thread Scan panel.</div>';
-      return;
-    }
-
-    let data;
-    try {
-      data = JSON.parse(decodeURIComponent(rawData));
-    } catch (e) {
-      document.body.innerHTML = '<div class="report-empty">Failed to load report data.</div>';
-      return;
-    }
-
-    const { threadUrl, timestamp, replies, totals } = data;
-
-    if (threadUrl) {
-      const srcEl = document.getElementById("report-source");
-      srcEl.innerHTML = `Source: <a href="${threadUrl}" target="_blank" rel="noopener noreferrer">${threadUrl}</a>`;
-    }
-
-    if (timestamp) {
-      const date = new Date(timestamp);
-      document.getElementById("report-timestamp").textContent = `Scanned ${date.toLocaleString()}`;
-    }
-
-    document.getElementById("stat-typical").textContent = totals.typical || 0;
-    document.getElementById("stat-possibly").textContent = totals.possibly_suspicious || 0;
-    document.getElementById("stat-suspicious").textContent = totals.suspicious || 0;
-    document.getElementById("stat-total").textContent = (totals.typical || 0) + (totals.possibly_suspicious || 0) + (totals.suspicious || 0);
-
-    renderChart(totals);
-    renderReasons(replies);
-    renderTable(replies);
-    attachFilters(replies);
+  function fail(text) {
+    document.querySelector(".page").replaceChildren(el("h1", {}, "Thread scan report"), el("p", { class: "empty" }, text));
   }
 
-  function renderChart(totals) {
-    const total = (totals.typical || 0) + (totals.possibly_suspicious || 0) + (totals.suspicious || 0);
-    if (total === 0) return;
+  function render(report) {
+    const totals = report.totals || {};
+    const replies = Array.isArray(report.replies) ? report.replies : [];
+    const total = ORDER.reduce((sum, flag) => sum + (totals[flag] || 0), 0);
 
-    const chart = document.getElementById("chart");
-    chart.innerHTML = "";
+    const meta = document.getElementById("meta");
+    const url = String(report.threadUrl || "");
+    if (/^https:\/\/(x|twitter)\.com\//.test(url)) {
+      meta.append("Thread: ", el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, url.replace(/^https:\/\//, "")));
+    }
+    if (report.timestamp) meta.append(` · Scanned ${new Date(report.timestamp).toLocaleString()}`);
 
-    const segments = [
-      { flag: "typical", count: totals.typical || 0, cls: "report-chart-typical", label: "typical" },
-      { flag: "possibly_suspicious", count: totals.possibly_suspicious || 0, cls: "report-chart-possibly", label: "possibly" },
-      { flag: "suspicious", count: totals.suspicious || 0, cls: "report-chart-suspicious", label: "suspicious" },
-    ];
+    const summary = document.getElementById("summary");
+    summary.replaceChildren(...ORDER.map((flag) =>
+      el("div", { class: "stat", "data-flag": flag }, el("div", { class: "num" }, String(totals[flag] || 0)), el("div", { class: "label" }, FLAG_TEXT[flag]))));
+    if (total) {
+      summary.after(el("div", { class: "bar", role: "img", "aria-label": ORDER.map((f) => `${totals[f] || 0} ${FLAG_TEXT[f].toLowerCase()}`).join(", ") },
+        ORDER.filter((f) => totals[f]).map((f) => el("span", { "data-flag": f, style: { width: `${(totals[f] / total) * 100}%` } }))));
+    }
 
-    segments.forEach((seg) => {
-      if (seg.count === 0) return;
-      const pct = (seg.count / total) * 100;
-      const el = document.createElement("div");
-      el.className = `report-chart-segment ${seg.cls}`;
-      el.style.width = `${pct}%`;
-      el.textContent = pct >= 8 ? `${seg.count} ${seg.label}` : `${seg.count}`;
-      el.title = `${seg.count} ${seg.label} (${pct.toFixed(1)}%)`;
-      chart.appendChild(el);
-    });
-  }
-
-  function renderReasons(replies) {
     const counts = new Map();
-    replies.forEach((r) => {
-      if (r.flag === "typical") return;
-      (r.reasons || []).forEach((reason) => {
-        counts.set(reason, (counts.get(reason) || 0) + 1);
-      });
-    });
-
-    const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const container = document.getElementById("reasons");
-
-    if (sorted.length === 0) {
-      container.innerHTML = '<div class="report-empty">No flagged replies, so no reasons to show.</div>';
-      return;
+    for (const reply of replies) {
+      if (reply.flag === "typical") continue;
+      for (const reason of reply.reasons || []) counts.set(reason, (counts.get(reason) || 0) + 1);
     }
+    const reasons = document.getElementById("reasons");
+    const top = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    reasons.replaceChildren(...(top.length
+      ? top.map(([reason, count]) => el("div", { class: "reason" }, el("span", {}, reason), el("span", { class: "count" }, `${count} account${count === 1 ? "" : "s"}`)))
+      : [el("p", { class: "empty" }, "No account in this thread showed a signal.")]));
 
-    container.innerHTML = sorted.map(([reason, count]) => `
-      <div class="report-reason-row">
-        <div class="report-reason-text">${escapeHtml(reason)}</div>
-        <div class="report-reason-count">${count} account${count > 1 ? "s" : ""}</div>
-      </div>
-    `).join("");
-  }
-
-  function renderTable(replies, filter = "all") {
-    const tbody = document.getElementById("report-tbody");
-    const flagOrder = { suspicious: 0, possibly_suspicious: 1, typical: 2 };
-
-    let rows = replies.filter((r) => {
-      if (filter === "all") return r.flag !== "typical";
-      return r.flag === filter;
+    const filters = document.getElementById("filters");
+    const options = [["flagged", "With signals"], ["suspicious", "Strong"], ["possibly_suspicious", "Weak"]];
+    let current = "flagged";
+    const buttons = options.map(([value, label]) => {
+      const button = el("button", { type: "button", "aria-pressed": String(value === current) }, label);
+      button.addEventListener("click", () => {
+        current = value;
+        buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(options[i][0] === current)));
+        fillTable();
+      });
+      return button;
     });
+    filters.replaceChildren(...buttons);
 
-    rows.sort((a, b) => (flagOrder[a.flag] || 99) - (flagOrder[b.flag] || 99));
-
-    if (rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" class="report-empty">No replies match this filter.</td></tr>';
-      return;
+    function fillTable() {
+      const rows = replies
+        .filter((r) => (current === "flagged" ? r.flag !== "typical" : r.flag === current))
+        .sort((a, b) => ORDER.indexOf(a.flag) - ORDER.indexOf(b.flag));
+      const body = document.getElementById("rows");
+      if (!rows.length) {
+        body.replaceChildren(el("tr", {}, el("td", { colspan: "3", class: "empty" }, "No accounts match this filter.")));
+        return;
+      }
+      body.replaceChildren(...rows.map((r) => {
+        const handle = /^[A-Za-z0-9_]{1,15}$/.test(r.handle || "") ? r.handle : null;
+        return el("tr", {},
+          el("td", {}, handle ? el("a", { href: `https://x.com/${handle}`, target: "_blank", rel: "noopener noreferrer" }, "@" + handle) : "unknown"),
+          el("td", {}, el("span", { class: "pill", "data-flag": r.flag }, FLAG_TEXT[r.flag] || "Unknown")),
+          el("td", {}, el("ul", {}, (r.reasons || []).map((reason) => el("li", {}, reason)))));
+      }));
     }
-
-    tbody.innerHTML = rows.map((r) => `
-      <tr>
-        <td>
-          <a class="report-handle" href="https://x.com/${escapeHtml(r.username)}" target="_blank" rel="noopener noreferrer">@${escapeHtml(r.username)}</a>
-        </td>
-        <td>
-          <span class="report-flag-badge report-flag-badge-${r.flag}">${flagLabel(r.flag)}</span>
-        </td>
-        <td class="report-reasons-cell">${(r.reasons || []).map(escapeHtml).join("<br>")}</td>
-        <td>
-          <div class="report-actions">
-            <button class="report-action-btn" data-action="copy" data-username="${escapeHtml(r.username)}">Copy @</button>
-          </div>
-        </td>
-      </tr>
-    `).join("");
-
-    tbody.querySelectorAll('[data-action="copy"]').forEach((btn) => {
-      btn.addEventListener("click", () => {
-        navigator.clipboard.writeText(`@${btn.dataset.username}`);
-        btn.textContent = "Copied";
-        setTimeout(() => { btn.textContent = "Copy @"; }, 1500);
-      });
-    });
+    fillTable();
   }
 
-  function attachFilters(replies) {
-    document.querySelectorAll(".report-filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".report-filter-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderTable(replies, btn.dataset.filter);
-      });
-    });
-  }
-
-  function flagLabel(flag) {
-    return ({
-      suspicious: "SUSPICIOUS",
-      possibly_suspicious: "POSSIBLY SUSPICIOUS",
-      typical: "TYPICAL",
-    })[flag] || flag.toUpperCase();
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    }[c]));
-  }
-
-  render();
+  const id = new URLSearchParams(location.search).get("id");
+  if (!id) return fail("Open this report from the thread scan panel on X.");
+  chrome.storage.session.get("report:" + id, (stored) => {
+    const report = stored["report:" + id];
+    if (!report) return fail("This report is no longer available. Reports are kept only until the browser closes.");
+    render(report);
+  });
 })();
