@@ -1,0 +1,109 @@
+{
+  "about": "Synthetic profiles used to check that a build reproduces the expected model, and by the API health check. Probabilities are filled in by `python -m src.train_visible --update-golden`.",
+  "profiles": [
+    {
+      "name": "large news organization, all fields",
+      "profile": {
+        "username": "newsdesk",
+        "followers_count": 61600000,
+        "following_count": 1043,
+        "statuses_count": 430800,
+        "account_age_days": 7250,
+        "bio": "Breaking news and analysis from our global team. Follow for live updates. example.com",
+        "verified_type": "organization"
+      },
+      "probability": 0.960368
+    },
+    {
+      "name": "large news organization, no join date or bio",
+      "profile": {
+        "username": "newsdesk",
+        "followers_count": 61600000,
+        "following_count": 1043,
+        "statuses_count": 430800,
+        "account_age_days": null,
+        "bio": null,
+        "verified_type": null
+      },
+      "probability": 0.842697
+    },
+    {
+      "name": "large news organization, checkmark unknown",
+      "profile": {
+        "username": "newsdesk",
+        "followers_count": 61600000,
+        "following_count": 1043,
+        "statuses_count": 430800,
+        "account_age_days": 7250,
+        "bio": "Breaking news and analysis from our global team. Follow for live updates. example.com",
+        "verified_type": "blue"
+      },
+      "probability": 0.912774
+    },
+    {
+      "name": "large news organization, gold checkmark only",
+      "profile": {
+        "username": "newsdesk",
+        "followers_count": 61600000,
+        "following_count": 1043,
+        "statuses_count": 430800,
+        "account_age_days": null,
+        "bio": null,
+        "verified_type": "organization"
+      },
+      "probability": 0.890927
+    },
+    {
+      "name": "small personal account",
+      "profile": {
+        "username": "jane_dev",
+        "followers_count": 842,
+        "following_count": 315,
+        "statuses_count": 2100,
+        "account_age_days": 2190,
+        "bio": "Software engineer. Hiking, coffee and open source.",
+        "verified_type": "none"
+      },
+      "probability": 0.13673
+    },
+    {
+      "name": "new account with few followers",
+      "profile": {
+        "username": "user38472918",
+        "followers_count": 3,
+        "following_count": 4800,
+        "statuses_count": 15000,
+        "account_age_days": 14,
+        "bio": "",
+        "verified_type": "none"
+      },
+      "probability": 0.867668
+    },
+    {
+      "name": "high-volume promoter",
+      "profile": {
+        "username": "daily_deals_4u",
+        "followers_count": 120,
+        "following_count": 4900,
+        "statuses_count": 85000,
+        "account_age_days": 600,
+        "bio": "#deals #crypto best offers every day https://example.com",
+        "verified_type": "none"
+      },
+      "probability": 0.540229
+    },
+    {
+      "name": "only counts known",
+      "profile": {
+        "username": "someone",
+        "followers_count": 500,
+        "following_count": 500,
+        "statuses_count": 5000,
+        "account_age_days": null,
+        "bio": null,
+        "verified_type": null
+      },
+      "probability": 0.209775
+    }
+  ]
+}
