@@ -1,0 +1,104 @@
+name: Deploy backend to Hugging Face
+
+# Uploads the API source to the Hugging Face Space in one commit. The Space then
+# trains the model during its Docker build and refuses to start unless the golden
+# predictions match. This job waits until /health reports the new model version.
+#
+# Needs a repository secret HF_TOKEN: a Hugging Face fine-grained token with write
+# access to the Space only.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - api/**
+      - src/features.py
+      - src/train_visible.py
+      - src/golden.json
+      - Dockerfile
+      - .dockerignore
+      - requirements-api.txt
+      - requirements-train.txt
+      - deploy/**
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-space
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SPACE_ID: mobucheeri/twitter-bot-detector
+  SPACE_URL: https://mobucheeri-twitter-bot-detector.hf.space
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q tests
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: huggingface
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install huggingface_hub==2.7.0
+
+      - name: Assemble the Space files
+        run: |
+          mkdir -p space/api space/src
+          cp Dockerfile .dockerignore requirements-api.txt requirements-train.txt space/
+          cp deploy/space-README.md space/README.md
+          cp api/app.py space/api/
+          cp src/features.py src/train_visible.py src/golden.json space/src/
+          find space -type f | sort
+
+      - name: Upload in one commit
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          info = api.upload_folder(
+              repo_id=os.environ["SPACE_ID"],
+              repo_type="space",
+              folder_path="space",
+              # Remove files from earlier deployments (old model, torch code, old requirements).
+              delete_patterns=["api/**", "src/**", "models/**", "requirements.txt"],
+              commit_message=f"Deploy {os.environ['GITHUB_SHA'][:7]} from GitHub",
+              commit_description=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/commit/{os.environ['GITHUB_SHA']}",
+          )
+          print(info)
+          PY
+
+      - name: Wait for the new model to pass its health check
+        run: |
+          expected=$(python -c "import re;print(re.search(r'MODEL_VERSION = \"([^\"]+)\"', open('src/train_visible.py').read()).group(1))")
+          echo "waiting for model_version $expected"
+          for i in $(seq 1 60); do
+            body=$(curl -s --max-time 20 "$SPACE_URL/health" || true)
+            echo "$body"
+            if echo "$body" | grep -q "\"model_version\":\"$expected\"" && echo "$body" | grep -q '"golden_check":"pass"'; then
+              echo "deployed and healthy"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "the Space did not report model $expected within 20 minutes"
+          exit 1
