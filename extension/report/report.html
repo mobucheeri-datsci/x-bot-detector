@@ -3,29 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <title>Thread scan report, X Bot Detector</title>
   <link rel="stylesheet" href="report.css">
 </head>
 <body>
-  <main class="page">
-    <header class="head">
-      <p class="eyebrow">X Bot Detector</p>
+  <main class="page" aria-busy="true">
+    <header class="label">
       <h1>Thread scan report</h1>
-      <p class="meta" id="meta"></p>
+      <p class="medium" id="meta"></p>
+      <p class="note" id="lede"></p>
     </header>
-    <section class="summary" id="summary" aria-label="Summary"></section>
-    <section class="block" aria-labelledby="reasons-title">
-      <h2 id="reasons-title">Most common reasons</h2>
-      <div id="reasons"></div>
+
+    <section class="block block-summary" id="summary-block" aria-label="Summary" hidden>
+      <dl class="evidence" id="summary"></dl>
     </section>
-    <section class="block" aria-labelledby="table-title">
+
+    <section class="block" id="reasons-block" aria-labelledby="reasons-title" hidden>
+      <h2 id="reasons-title">Most common reasons</h2>
+      <dl class="evidence" id="reasons"></dl>
+      <p class="empty" id="reasons-empty" hidden>No reasons were recorded.</p>
+      <p class="aside" id="reasons-notes" hidden></p>
+    </section>
+
+    <section class="block" id="accounts-block" aria-labelledby="table-title" hidden>
       <div class="block-head">
         <h2 id="table-title">Accounts with signals</h2>
         <div class="filters" role="group" aria-label="Filter accounts" id="filters"></div>
       </div>
-      <div class="table-wrap"><table id="table"><thead><tr><th scope="col">Account</th><th scope="col">Signals</th><th scope="col">Reasons</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="visually-hidden" id="filter-status" aria-live="polite"></p>
+      <div class="table-wrap">
+        <table id="table" role="table" aria-labelledby="table-title">
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Account</th><th scope="col" role="columnheader">Signals</th><th scope="col" role="columnheader">Reasons</th></tr></thead>
+          <tbody id="rows" role="rowgroup"></tbody>
+        </table>
+      </div>
     </section>
-    <p class="note">These checks ran in your browser on what the thread showed at the time. They are signals to look into, not proof that an account is automated.</p>
+
+    <p class="closing" id="closing" hidden>X Bot Detector ran these checks in your browser on what the thread showed at the time. They are signals to look into, not proof that an account is automated.</p>
   </main>
   <script src="report.js"></script>
 </body>

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "extension/popup/popup.html"
+        ],
+        "createdAt": "2026-12-16T11:45:35.514Z",
+        "reason": "Indeterminate loading indicator shown only while the popup waits for a profile score (bounded by POLL_LIMIT); static under prefers-reduced-motion."
+      }
+    ]
+  }
+}

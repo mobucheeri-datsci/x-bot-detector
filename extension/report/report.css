@@ -1,103 +1,453 @@
+/* Thread scan report: the wall label at page scale.
+   Title, medium line, note, then evidence grids and the accounts table.
+   Tokens mirror extension/content/xbd.css (X's light and dark neutrals),
+   set on :root because this page cannot use the injected, scoped tokens.
+   Hierarchy by size and weight only; no tone colours; 4px rhythm. */
+
+/* ------------------------------------------------------------ tokens */
+
 :root {
-  --bg: #ffffff;
-  --surface: #f7f9f9;
-  --border: #eff3f4;
-  --text: #0f1419;
-  --muted: #536471;
-  --accent: #1d9bf0;
-  --strong: #f4212e;
-  --weak: #c77700;
-  --none: #536471;
+  /* theme: light (X "Default") */
+  --xbd-bg: #ffffff;
+  --xbd-hover: rgba(15, 20, 25, 0.04);
+  --xbd-rule: #eff3f4;
+  --xbd-rule-strong: #cfd9de;
+  --xbd-text: #0f1419;
+  --xbd-muted: #536471;
+  --xbd-link: #0f75c4;
+  --xbd-focus: #1d9bf0;
+  --xbd-flash: rgba(29, 155, 240, 0.14);
+
+  --xbd-font: TwitterChirp, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --xbd-size-small: 13px;  --xbd-lh-small: 16px;
+  --xbd-size-body: 15px;   --xbd-lh-body: 20px;
+  --xbd-size-sub: 17px;    --xbd-lh-sub: 20px;
+  --xbd-size-title: 20px;  --xbd-lh-title: 24px;
+  --xbd-size-page: 28px;   --xbd-lh-page: 32px;
+
+  --xbd-1: 4px; --xbd-2: 8px; --xbd-3: 12px; --xbd-4: 16px; --xbd-5: 20px; --xbd-6: 24px;
+
+  --xbd-radius: 4px;
+
+  --xbd-mark-h: 6px;
+  --xbd-mark-col: 160px;  /* wider than the panel's 96px: the page has room */
+
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --surface: #16181c;
-    --border: #2f3336;
-    --text: #e7e9ea;
-    --muted: #71767b;
-    --weak: #ffad1f;
-    --none: #71767b;
+    /* theme: dark (X "Lights out") */
+    --xbd-bg: #000000;
+    --xbd-link: #1d9bf0;
+    --xbd-hover: rgba(231, 233, 234, 0.06);
+    --xbd-rule: #2f3336;
+    --xbd-rule-strong: #4a4f54;
+    --xbd-text: #e7e9ea;
+    --xbd-muted: #8b9095;
+    --xbd-flash: rgba(29, 155, 240, 0.24);
   }
 }
 
-* { box-sizing: border-box; }
+/* ------------------------------------------------------------ base */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { background: var(--xbd-bg); }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--xbd-bg);
+  color: var(--xbd-text);
+  font-family: var(--xbd-font);
+  font-size: var(--xbd-size-body);
+  line-height: var(--xbd-lh-body);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-.page { max-width: 880px; margin: 0 auto; padding: 40px 24px 64px; }
+::selection { background: var(--xbd-flash); }
 
-.eyebrow { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
-h1 { margin: 4px 0 6px; font-size: 28px; line-height: 1.2; }
-h2 { margin: 0; font-size: 17px; }
-.meta { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+h1, h2, p, dl, dd, ul { margin: 0; }
 
-.summary {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 28px 0 12px;
+a {
+  color: var(--xbd-link);
+  font-weight: 700;
+  text-decoration: none;
+  text-underline-offset: 2px;
 }
 
-.stat { padding: 16px; border: 1px solid var(--border); border-radius: 16px; }
-.stat .num { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.stat .label { color: var(--muted); font-size: 14px; }
-.stat[data-flag="suspicious"] .num { color: var(--strong); }
-.stat[data-flag="possibly_suspicious"] .num { color: var(--weak); }
-.stat[data-flag="typical"] .num { color: var(--none); }
-
-.bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--surface); margin-bottom: 32px; }
-.bar span[data-flag="suspicious"] { background: var(--strong); }
-.bar span[data-flag="possibly_suspicious"] { background: var(--weak); }
-.bar span[data-flag="typical"] { background: var(--border); }
-
-.block { margin-top: 32px; }
-.block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.block > h2 { margin-bottom: 12px; }
-
-.reason { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-.reason:last-child { border-bottom: 0; }
-.reason .count { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-.filters { display: flex; gap: 6px; }
-.filters button {
-  padding: 6px 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.filters button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
-
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: left; font-size: 13px; color: var(--muted); font-weight: 600; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--border); }
-td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
-td ul { margin: 0; padding-left: 18px; }
-
-.pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
-.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
-.pill[data-flag="suspicious"] { --dot: var(--strong); }
-.pill[data-flag="possibly_suspicious"] { --dot: var(--weak); }
-.pill[data-flag="typical"] { --dot: var(--none); }
-
-a { color: var(--accent); text-decoration: none; font-weight: 600; }
 a:hover { text-decoration: underline; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.empty { color: var(--muted); padding: 12px 0; }
-.note { margin-top: 40px; font-size: 13px; color: var(--muted); }
+:focus-visible {
+  outline: 2px solid var(--xbd-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
 
-@media (max-width: 560px) { .summary { grid-template-columns: 1fr; } }
+[hidden] { display: none !important; }
+
+/* Read by screen readers, not drawn. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------ page and label head */
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px var(--xbd-6) 64px;
+}
+
+h1 {
+  font-size: var(--xbd-size-page);
+  line-height: var(--xbd-lh-page);
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  text-wrap: balance;
+}
+
+.medium {
+  margin-top: var(--xbd-1);
+  color: var(--xbd-muted);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* In the muted line the link differs from the text by more than hue. */
+.medium a {
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.note {
+  margin-top: var(--xbd-3);
+  max-width: 65ch;
+  text-wrap: pretty;
+}
+
+.medium:empty,
+.note:empty { display: none; }
+
+/* ------------------------------------------------------------ sections */
+
+.block { margin-top: 40px; }
+
+.block-summary { margin-top: var(--xbd-6); }
+
+h2 {
+  font-size: var(--xbd-size-sub);
+  line-height: var(--xbd-lh-sub);
+  font-weight: 800;
+}
+
+.block > h2 { margin-bottom: var(--xbd-3); }
+
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--xbd-3) var(--xbd-4);
+  margin-bottom: var(--xbd-3);
+}
+
+/* ------------------------------------------------------------ evidence grid */
+
+/* term / value / mark. Term muted, value bold, mark length = share. */
+.evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--xbd-mark-col);
+  column-gap: var(--xbd-3);
+  row-gap: var(--xbd-2);
+  align-items: start;
+  padding-top: var(--xbd-3);
+  border-top: 1px solid var(--xbd-rule);
+}
+
+.evidence dt {
+  color: var(--xbd-muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.evidence .value {
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Centre the 8px mark on the first 20px line of the row. */
+.evidence .xbd-mark-cell {
+  margin-top: calc((var(--xbd-lh-body) - var(--xbd-mark-h)) / 2);
+}
+
+.block > .empty {
+  padding-top: var(--xbd-3);
+  border-top: 1px solid var(--xbd-rule);
+  color: var(--xbd-muted);
+}
+
+/* A fact beside the signals (a Community Note): muted, never counted. */
+.aside { color: var(--xbd-muted); }
+
+.block > .aside { margin-top: var(--xbd-3); }
+
+/* ------------------------------------------------------------ marks */
+
+/* Same atom as the injected label: a 1px baseline shows the full length;
+   solid ink is the stronger reading, an outline the weaker one. */
+.xbd-mark-cell {
+  position: relative;
+  width: var(--xbd-mark-col);
+  height: var(--xbd-mark-h);
+}
+
+.xbd-mark-cell::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--xbd-rule-strong);
+}
+
+.xbd-mark {
+  display: block;
+  width: max(var(--xbd-len, 0%), 18px);
+  height: var(--xbd-mark-h);
+  border-radius: 1px;
+  background: var(--xbd-text);
+}
+
+.xbd-mark[data-dir="human"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--xbd-text);
+}
+
+/* "No signals": a 1px muted line centred in the mark row, as in the
+   popup and the thread summary. */
+.xbd-mark[data-dir="none"] {
+  height: 1px;
+  margin-top: calc((var(--xbd-mark-h) - 1px) / 2);
+  border-radius: 0;
+  background: var(--xbd-muted);
+}
+
+/* Short mark beside a flag, as on the thread marker. */
+.flag-mark {
+  display: inline-block;
+  flex: none;
+  height: 6px;
+  border-radius: 1px;
+}
+
+.flag-mark[data-flag="suspicious"] {
+  width: 16px;
+  background: var(--xbd-text);
+}
+
+.flag-mark[data-flag="possibly_suspicious"] {
+  width: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--xbd-text);
+}
+
+/* ------------------------------------------------------------ filters */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--xbd-2);
+}
+
+.filters button {
+  min-height: 32px;
+  padding: 0 var(--xbd-4);
+  border: 1px solid var(--xbd-rule-strong);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--xbd-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out;
+}
+
+.filters button:hover { background: var(--xbd-hover); }
+
+.filters button[aria-pressed="true"] {
+  background: var(--xbd-text);
+  border-color: var(--xbd-text);
+  color: var(--xbd-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filters button { transition: none; }
+}
+
+/* ------------------------------------------------------------ accounts table */
+
+/* The scroll container clips its contents; the inline padding (offset by
+   the negative margin) leaves room for the focus ring on the handles. */
+.table-wrap {
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--xbd-1));
+  padding-inline: var(--xbd-1);
+}
+
+table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 0 var(--xbd-3) var(--xbd-2) 0;
+  border-bottom: 1px solid var(--xbd-rule);
+  color: var(--xbd-muted);
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+td {
+  padding: var(--xbd-3) var(--xbd-3) var(--xbd-3) 0;
+  border-bottom: 1px solid var(--xbd-rule);
+  vertical-align: top;
+}
+
+th:last-child,
+td:last-child { padding-right: 0; }
+
+td.account { white-space: nowrap; }
+
+td.account .unknown { color: var(--xbd-muted); }
+
+td.signals { white-space: nowrap; }
+
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--xbd-2);
+}
+
+.flag[data-flag="suspicious"] { font-weight: 700; }
+
+.flag[data-flag="possibly_suspicious"] { color: var(--xbd-muted); }
+
+td.reasons ul {
+  padding-left: var(--xbd-4);
+  list-style: disc;
+}
+
+td.reasons li + li { margin-top: var(--xbd-1); }
+
+td.reasons li::marker { color: var(--xbd-muted); }
+
+td.reasons ul + .aside { margin-top: var(--xbd-1); }
+
+td.empty {
+  padding: var(--xbd-4) 0;
+  color: var(--xbd-muted);
+}
+
+/* ------------------------------------------------------------ forced colours */
+
+/* Backgrounds and shadows are dropped in forced colours, so the marks and
+   the pressed filter are redrawn in system colours. */
+@media (forced-colors: active) {
+  .filters button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+
+  .xbd-mark,
+  .flag-mark[data-flag="suspicious"] {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .xbd-mark[data-dir="human"],
+  .flag-mark[data-flag="possibly_suspicious"] {
+    forced-color-adjust: none;
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px CanvasText;
+  }
+
+  .xbd-mark[data-dir="none"],
+  .xbd-mark-cell::after {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+}
+
+/* ------------------------------------------------------------ closing note */
+
+.closing {
+  margin-top: 40px;
+  max-width: 65ch;
+  color: var(--xbd-muted);
+}
+
+/* ------------------------------------------------------------ narrow windows */
+
+@media (max-width: 559px) {
+  :root { --xbd-mark-col: 64px; }
+
+  .page { padding: var(--xbd-6) var(--xbd-4) 48px; }
+
+  /* Restack each account: handle and signal on one line, reasons below.
+     Explicit ARIA roles in the markup keep the table semantics. */
+  table { min-width: 0; }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  tbody,
+  tr { display: block; }
+
+  tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--xbd-3);
+    row-gap: var(--xbd-2);
+    padding: var(--xbd-3) 0;
+    border-bottom: 1px solid var(--xbd-rule);
+  }
+
+  td {
+    display: block;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  td.reasons,
+  td.empty { grid-column: 1 / -1; }
+
+  td.empty { padding: var(--xbd-1) 0; }
+}

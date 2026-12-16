@@ -1,0 +1,567 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T12:05:54.699772+00:00",
+  "title": "Design System: X Bot Detector",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0f1419",
+          "#273340",
+          "#3e4a54",
+          "#536471",
+          "#8b98a5",
+          "#cfd9de",
+          "#eff3f4",
+          "#f7f9f9"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#0f1419",
+        "tonalRamp": [
+          "#0f1419",
+          "#273340",
+          "#3e4a54",
+          "#536471",
+          "#8b98a5",
+          "#cfd9de",
+          "#eff3f4",
+          "#f7f9f9"
+        ]
+      },
+      "slate": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "#536471",
+        "tonalRamp": [
+          "#0f1419",
+          "#273340",
+          "#3e4a54",
+          "#536471",
+          "#8b98a5",
+          "#cfd9de",
+          "#eff3f4",
+          "#f7f9f9"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#eff3f4",
+        "tonalRamp": [
+          "#0f1419",
+          "#273340",
+          "#3e4a54",
+          "#536471",
+          "#8b98a5",
+          "#cfd9de",
+          "#eff3f4",
+          "#f7f9f9"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#cfd9de",
+        "tonalRamp": [
+          "#0f1419",
+          "#273340",
+          "#3e4a54",
+          "#536471",
+          "#8b98a5",
+          "#cfd9de",
+          "#eff3f4",
+          "#f7f9f9"
+        ]
+      },
+      "hover-wash": {
+        "role": "neutral",
+        "displayName": "Hover Wash",
+        "canonical": "rgba(15, 20, 25, 0.04)",
+        "tonalRamp": [
+          "#0f1419",
+          "#273340",
+          "#3e4a54",
+          "#536471",
+          "#8b98a5",
+          "#cfd9de",
+          "#eff3f4",
+          "#f7f9f9"
+        ]
+      },
+      "link-blue": {
+        "role": "secondary",
+        "displayName": "Link Blue",
+        "canonical": "#0f75c4",
+        "tonalRamp": [
+          "#08345a",
+          "#0a4a80",
+          "#0f75c4",
+          "#1a8cd8",
+          "#1d9bf0",
+          "#6cc0f6",
+          "#b9e0fb",
+          "#e8f5fd"
+        ]
+      },
+      "focus-blue": {
+        "role": "secondary",
+        "displayName": "Focus Blue",
+        "canonical": "#1d9bf0",
+        "tonalRamp": [
+          "#08345a",
+          "#0a4a80",
+          "#0f75c4",
+          "#1a8cd8",
+          "#1d9bf0",
+          "#6cc0f6",
+          "#b9e0fb",
+          "#e8f5fd"
+        ]
+      },
+      "flash-wash": {
+        "role": "secondary",
+        "displayName": "Flash Wash",
+        "canonical": "rgba(29, 155, 240, 0.14)",
+        "tonalRamp": [
+          "#08345a",
+          "#0a4a80",
+          "#0f75c4",
+          "#1a8cd8",
+          "#1d9bf0",
+          "#6cc0f6",
+          "#b9e0fb",
+          "#e8f5fd"
+        ]
+      },
+      "dim-paper": {
+        "role": "neutral",
+        "displayName": "Dim Paper",
+        "canonical": "#15202b",
+        "tonalRamp": [
+          "#15202b",
+          "#1e2732",
+          "#273340",
+          "#38444d",
+          "#4b5a66",
+          "#8b98a5",
+          "#c4cfd6",
+          "#f7f9f9"
+        ]
+      },
+      "dim-ink": {
+        "role": "primary",
+        "displayName": "Dim Ink",
+        "canonical": "#f7f9f9",
+        "tonalRamp": [
+          "#15202b",
+          "#1e2732",
+          "#273340",
+          "#38444d",
+          "#4b5a66",
+          "#8b98a5",
+          "#c4cfd6",
+          "#f7f9f9"
+        ]
+      },
+      "dim-slate": {
+        "role": "neutral",
+        "displayName": "Dim Slate",
+        "canonical": "#8b98a5",
+        "tonalRamp": [
+          "#15202b",
+          "#1e2732",
+          "#273340",
+          "#38444d",
+          "#4b5a66",
+          "#8b98a5",
+          "#c4cfd6",
+          "#f7f9f9"
+        ]
+      },
+      "dim-hairline": {
+        "role": "neutral",
+        "displayName": "Dim Hairline",
+        "canonical": "#38444d",
+        "tonalRamp": [
+          "#15202b",
+          "#1e2732",
+          "#273340",
+          "#38444d",
+          "#4b5a66",
+          "#8b98a5",
+          "#c4cfd6",
+          "#f7f9f9"
+        ]
+      },
+      "dim-rule": {
+        "role": "neutral",
+        "displayName": "Dim Rule",
+        "canonical": "#4b5a66",
+        "tonalRamp": [
+          "#15202b",
+          "#1e2732",
+          "#273340",
+          "#38444d",
+          "#4b5a66",
+          "#8b98a5",
+          "#c4cfd6",
+          "#f7f9f9"
+        ]
+      },
+      "dim-hover-wash": {
+        "role": "neutral",
+        "displayName": "Dim Hover Wash",
+        "canonical": "rgba(247, 249, 249, 0.06)",
+        "tonalRamp": [
+          "#15202b",
+          "#1e2732",
+          "#273340",
+          "#38444d",
+          "#4b5a66",
+          "#8b98a5",
+          "#c4cfd6",
+          "#f7f9f9"
+        ]
+      },
+      "dim-flash-wash": {
+        "role": "secondary",
+        "displayName": "Dim Flash Wash",
+        "canonical": "rgba(29, 155, 240, 0.22)",
+        "tonalRamp": [
+          "#08345a",
+          "#0a4a80",
+          "#0f75c4",
+          "#1a8cd8",
+          "#1d9bf0",
+          "#6cc0f6",
+          "#b9e0fb",
+          "#e8f5fd"
+        ]
+      },
+      "dark-paper": {
+        "role": "neutral",
+        "displayName": "Dark Paper",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#000000",
+          "#16181c",
+          "#2f3336",
+          "#4a4f54",
+          "#71767b",
+          "#8b9095",
+          "#d6d9db",
+          "#e7e9ea"
+        ]
+      },
+      "dark-ink": {
+        "role": "primary",
+        "displayName": "Dark Ink",
+        "canonical": "#e7e9ea",
+        "tonalRamp": [
+          "#000000",
+          "#16181c",
+          "#2f3336",
+          "#4a4f54",
+          "#71767b",
+          "#8b9095",
+          "#d6d9db",
+          "#e7e9ea"
+        ]
+      },
+      "dark-slate": {
+        "role": "neutral",
+        "displayName": "Dark Slate",
+        "canonical": "#8b9095",
+        "tonalRamp": [
+          "#000000",
+          "#16181c",
+          "#2f3336",
+          "#4a4f54",
+          "#71767b",
+          "#8b9095",
+          "#d6d9db",
+          "#e7e9ea"
+        ]
+      },
+      "dark-hairline": {
+        "role": "neutral",
+        "displayName": "Dark Hairline",
+        "canonical": "#2f3336",
+        "tonalRamp": [
+          "#000000",
+          "#16181c",
+          "#2f3336",
+          "#4a4f54",
+          "#71767b",
+          "#8b9095",
+          "#d6d9db",
+          "#e7e9ea"
+        ]
+      },
+      "dark-rule": {
+        "role": "neutral",
+        "displayName": "Dark Rule",
+        "canonical": "#4a4f54",
+        "tonalRamp": [
+          "#000000",
+          "#16181c",
+          "#2f3336",
+          "#4a4f54",
+          "#71767b",
+          "#8b9095",
+          "#d6d9db",
+          "#e7e9ea"
+        ]
+      },
+      "dark-hover-wash": {
+        "role": "neutral",
+        "displayName": "Dark Hover Wash",
+        "canonical": "rgba(231, 233, 234, 0.06)",
+        "tonalRamp": [
+          "#000000",
+          "#16181c",
+          "#2f3336",
+          "#4a4f54",
+          "#71767b",
+          "#8b9095",
+          "#d6d9db",
+          "#e7e9ea"
+        ]
+      },
+      "dark-flash-wash": {
+        "role": "secondary",
+        "displayName": "Dark Flash Wash",
+        "canonical": "rgba(29, 155, 240, 0.24)",
+        "tonalRamp": [
+          "#08345a",
+          "#0a4a80",
+          "#0f75c4",
+          "#1a8cd8",
+          "#1d9bf0",
+          "#6cc0f6",
+          "#b9e0fb",
+          "#e8f5fd"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "page": {
+        "displayName": "Page",
+        "purpose": "The report's h1 only."
+      },
+      "label-title-open": {
+        "displayName": "Label Title, open",
+        "purpose": "The verdict once the profile label opens."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The popup label title."
+      },
+      "sub": {
+        "displayName": "Sub",
+        "purpose": "Thread summary title, report section headings, popup messages."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Notes, evidence terms and values, closed summary line at 700, reply-card titles at 800."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Medium lines, evidence group headings, scale ends, feet, reply markers, table headers. The floor."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover-light",
+        "value": "0 4px 16px rgba(15, 20, 25, 0.12), 0 1px 3px rgba(15, 20, 25, 0.08)",
+        "purpose": "Reply card and floating thread summary, light theme."
+      },
+      {
+        "name": "popover-dim",
+        "value": "0 4px 16px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3)",
+        "purpose": "Same, dim theme."
+      },
+      {
+        "name": "popover-dark",
+        "value": "0 4px 16px rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.04)",
+        "purpose": "Same, dark theme: a faint light halo."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-label",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The label opening, chevron rotation, primary button, flash."
+      },
+      {
+        "name": "open-duration",
+        "value": "280ms",
+        "purpose": "Body fade-and-rise 4px and chevron rotation on open."
+      },
+      {
+        "name": "mark-draw",
+        "value": "scaleX(0 to 1), origin left, 280ms, delay 80ms + 30ms per row",
+        "purpose": "Evidence marks drawing on open."
+      },
+      {
+        "name": "hover",
+        "value": "120ms linear",
+        "purpose": "Hover wash on the summary line."
+      },
+      {
+        "name": "minimise",
+        "value": "200ms",
+        "purpose": "Thread summary chevron rotation."
+      },
+      {
+        "name": "flash",
+        "value": "1200ms, hold 24% then fade",
+        "purpose": "Stepped-to reply highlight; static wash under reduced motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce removes all transitions and animations",
+        "purpose": "Fallback for the open moment."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "scale-narrow",
+        "value": "460px (container)"
+      },
+      {
+        "name": "report-narrow",
+        "value": "559px"
+      }
+    ],
+    "themes": {
+      "injected": "X data-theme: light, dim, dark",
+      "popup-report": ":root light; prefers-color-scheme dark"
+    },
+    "forcedColors": "Marks, scale tick and band, loading segment drawn in CanvasText; tracks and baselines in GrayText; pressed filter in Highlight/HighlightText; primary button gains a 1px ButtonText border."
+  },
+  "components": [
+    {
+      "name": "Profile Label (open)",
+      "kind": "card",
+      "refersTo": "label-panel",
+      "description": "The wall label under a profile header: verdict, medium line, note, evidence, foot.",
+      "html": "<div class=\"ds-label\"><div class=\"ds-sum\"><span class=\"ds-title\">Posts like an automated account</span><span class=\"ds-chev\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M5 7.5l5 5 5-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></div><div class=\"ds-body\"><p class=\"ds-medium\">84 of 100 · An estimate from public profile numbers, not a verdict.</p><p class=\"ds-note\">Posts far more often than it is followed back. The handle ends in a long run of digits.</p><div class=\"ds-ev\"><div class=\"ds-head\">Toward automated</div><span class=\"ds-term\">Posts per day</span><span class=\"ds-val\">212</span><span class=\"ds-mark-cell\"><span class=\"ds-mark\" style=\"width:62%\"></span></span><div class=\"ds-head\">Toward person</div><span class=\"ds-term\">Account age</span><span class=\"ds-val\">9 yrs</span><span class=\"ds-mark-cell\"><span class=\"ds-mark\" data-dir=\"human\" style=\"width:24%\"></span></span></div><div class=\"ds-foot\"><span>Not visible, so not used: bio.</span><a href=\"#\">Wrong score?</a></div></div></div>",
+      "css": ":root{--xbd-bg:#fff;--xbd-hover:rgba(15,20,25,.04);--xbd-rule:#eff3f4;--xbd-rule-strong:#cfd9de;--xbd-text:#0f1419;--xbd-muted:#536471;--xbd-link:#0f75c4;--xbd-focus:#1d9bf0;}font-family:TwitterChirp,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;.ds-mark-cell{position:relative;display:block;width:96px;height:6px}.ds-mark-cell::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--xbd-rule-strong)}.ds-mark{display:block;min-width:18px;height:6px;border-radius:1px;background:var(--xbd-text)}.ds-mark[data-dir=human]{background:transparent;box-shadow:inset 0 0 0 1.5px var(--xbd-text)}*:focus-visible{outline:2px solid var(--xbd-focus);outline-offset:2px;border-radius:2px}.ds-label{font-family:TwitterChirp,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:560px;border:1px solid var(--xbd-rule-strong);border-radius:4px;background:var(--xbd-bg);color:var(--xbd-text);font-size:15px;line-height:20px}.ds-sum{display:flex;align-items:flex-start;gap:8px;padding:16px 16px 0;min-height:44px}.ds-title{font-size:23px;line-height:28px;font-weight:800;letter-spacing:-.01em}.ds-chev{margin-left:auto;margin-top:4px;color:var(--xbd-muted);transform:rotate(180deg)}.ds-body{padding:0 16px 16px}.ds-body p{margin:0}.ds-medium{margin-top:4px!important;color:var(--xbd-muted);font-variant-numeric:tabular-nums}.ds-note{margin-top:12px!important;max-width:65ch}.ds-ev{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;column-gap:12px;row-gap:8px;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--xbd-rule)}.ds-head{grid-column:1/-1;font-size:13px;line-height:16px;font-weight:700}.ds-term{color:var(--xbd-muted)}.ds-val{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.ds-foot{display:flex;gap:24px;margin-top:16px;font-size:13px;line-height:16px;color:var(--xbd-muted)}.ds-foot a{margin-left:auto;color:var(--xbd-link);font-weight:700;text-decoration:none}.ds-foot a:hover{text-decoration:underline}"
+    },
+    {
+      "name": "Profile Label (closed)",
+      "kind": "custom",
+      "refersTo": "label-summary",
+      "description": "The calm one-line summary shown by default.",
+      "html": "<div class=\"ds-line\"><span class=\"ds-t\">Unclear</span><span class=\"ds-s\">58 of 100</span><span class=\"ds-c\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M5 7.5l5 5 5-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span></div>",
+      "css": ":root{--xbd-bg:#fff;--xbd-hover:rgba(15,20,25,.04);--xbd-rule:#eff3f4;--xbd-rule-strong:#cfd9de;--xbd-text:#0f1419;--xbd-muted:#536471;--xbd-link:#0f75c4;--xbd-focus:#1d9bf0;}*:focus-visible{outline:2px solid var(--xbd-focus);outline-offset:2px;border-radius:2px}.ds-line{font-family:TwitterChirp,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--xbd-rule-strong);border-radius:4px;background:var(--xbd-bg);font-size:15px;line-height:20px;cursor:pointer;transition:background-color 120ms linear}.ds-line:hover{background:var(--xbd-hover)}.ds-t{font-weight:700;color:var(--xbd-text)}.ds-s{color:var(--xbd-muted);font-variant-numeric:tabular-nums}.ds-c{margin-left:auto;color:var(--xbd-muted);display:flex}"
+    },
+    {
+      "name": "Evidence Mark",
+      "kind": "custom",
+      "refersTo": "evidence-mark",
+      "description": "Length is strength; solid toward automated, outlined toward a person, over a 1px baseline.",
+      "html": "<div class=\"ds-marks\"><span class=\"ds-mark-cell\"><span class=\"ds-mark\" style=\"width:70%\"></span></span><span class=\"ds-mark-cell\"><span class=\"ds-mark\" data-dir=\"human\" style=\"width:35%\"></span></span></div>",
+      "css": ":root{--xbd-bg:#fff;--xbd-hover:rgba(15,20,25,.04);--xbd-rule:#eff3f4;--xbd-rule-strong:#cfd9de;--xbd-text:#0f1419;--xbd-muted:#536471;--xbd-link:#0f75c4;--xbd-focus:#1d9bf0;}.ds-mark-cell{position:relative;display:block;width:96px;height:6px}.ds-mark-cell::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--xbd-rule-strong)}.ds-mark{display:block;min-width:18px;height:6px;border-radius:1px;background:var(--xbd-text)}.ds-mark[data-dir=human]{background:transparent;box-shadow:inset 0 0 0 1.5px var(--xbd-text)}.ds-marks{display:grid;gap:12px;padding:8px}"
+    },
+    {
+      "name": "Reply Marker",
+      "kind": "chip",
+      "refersTo": "reply-marker",
+      "description": "Inline flag after a reply handle: words, then a short mark. Strong and weak variants.",
+      "html": "<span class=\"ds-dot\">Strong signals <i class=\"ds-m\"></i></span> <span class=\"ds-dot ds-weak\">Weak signals <i class=\"ds-m\"></i></span>",
+      "css": ":root{--xbd-bg:#fff;--xbd-hover:rgba(15,20,25,.04);--xbd-rule:#eff3f4;--xbd-rule-strong:#cfd9de;--xbd-text:#0f1419;--xbd-muted:#536471;--xbd-link:#0f75c4;--xbd-focus:#1d9bf0;}*:focus-visible{outline:2px solid var(--xbd-focus);outline-offset:2px;border-radius:2px}.ds-dot{font-family:TwitterChirp,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 4px;border-radius:4px;font-size:13px;line-height:16px;font-weight:700;color:var(--xbd-text);cursor:pointer}.ds-dot:hover{background:var(--xbd-hover)}.ds-m{display:block;width:16px;height:6px;border-radius:1px;background:var(--xbd-text)}.ds-weak{color:var(--xbd-muted);font-weight:400}.ds-weak .ds-m{width:8px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--xbd-text)}"
+    },
+    {
+      "name": "Reply Card",
+      "kind": "card",
+      "refersTo": "reply-card",
+      "description": "The label anatomy at small scale, opened from a reply marker.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-ct\">Strong signals</p><p class=\"ds-cm\">From the reply text in this thread</p><ul class=\"ds-cn\"><li>Same text as 4 other replies</li><li>Handle looks auto-suggested</li></ul><p class=\"ds-cf\">Has a Community Note.</p></div>",
+      "css": ":root{--xbd-bg:#fff;--xbd-hover:rgba(15,20,25,.04);--xbd-rule:#eff3f4;--xbd-rule-strong:#cfd9de;--xbd-text:#0f1419;--xbd-muted:#536471;--xbd-link:#0f75c4;--xbd-focus:#1d9bf0;}.ds-card{font-family:TwitterChirp,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;width:280px;padding:12px 16px;border:1px solid var(--xbd-rule-strong);border-radius:4px;background:var(--xbd-bg);color:var(--xbd-text);font-size:15px;line-height:20px;box-shadow:0 4px 16px rgba(15,20,25,.12),0 1px 3px rgba(15,20,25,.08)}.ds-card p{margin:0}.ds-ct{font-weight:800}.ds-cm,.ds-cf{margin-top:4px!important;font-size:13px;line-height:16px;color:var(--xbd-muted)}.ds-cf{margin-top:8px!important}.ds-cn{margin:8px 0 0;padding-left:16px}.ds-cn li+li{margin-top:4px}.ds-cn li::marker{color:var(--xbd-muted)}"
+    },
+    {
+      "name": "Floating Thread Summary",
+      "kind": "card",
+      "refersTo": "thread-summary",
+      "description": "Fixed summary on thread pages: title, status, count grid, Open report, minimise control.",
+      "html": "<div class=\"ds-ts\"><div class=\"ds-th\"><p class=\"ds-tt\">3 replies show signals</p><button class=\"ds-tg\" aria-expanded=\"true\" aria-label=\"Minimise\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4 6l4 4 4-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></button></div><p class=\"ds-st\">42 replies checked</p><div class=\"ds-cs\"><button class=\"ds-cr\"><span class=\"ds-cl\">Strong signals</span><span class=\"ds-cnum\">1</span><span class=\"ds-mark-cell\" style=\"width:80px\"><span class=\"ds-mark\" style=\"width:20%\"></span></span></button><button class=\"ds-cr\"><span class=\"ds-cl\">Weak signals</span><span class=\"ds-cnum\">2</span><span class=\"ds-mark-cell\" style=\"width:80px\"><span class=\"ds-mark\" data-dir=\"human\" style=\"width:30%\"></span></span></button></div><div class=\"ds-tf\"><a href=\"#\">Open report</a></div></div>",
+      "css": ":root{--xbd-bg:#fff;--xbd-hover:rgba(15,20,25,.04);--xbd-rule:#eff3f4;--xbd-rule-strong:#cfd9de;--xbd-text:#0f1419;--xbd-muted:#536471;--xbd-link:#0f75c4;--xbd-focus:#1d9bf0;}.ds-mark-cell{position:relative;display:block;width:96px;height:6px}.ds-mark-cell::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--xbd-rule-strong)}.ds-mark{display:block;min-width:18px;height:6px;border-radius:1px;background:var(--xbd-text)}.ds-mark[data-dir=human]{background:transparent;box-shadow:inset 0 0 0 1.5px var(--xbd-text)}*:focus-visible{outline:2px solid var(--xbd-focus);outline-offset:2px;border-radius:2px}.ds-ts{font-family:TwitterChirp,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;width:280px;padding:12px 16px;border:1px solid var(--xbd-rule-strong);border-radius:4px;background:var(--xbd-bg);color:var(--xbd-text);font-size:15px;line-height:20px;box-shadow:0 4px 16px rgba(15,20,25,.12),0 1px 3px rgba(15,20,25,.08)}.ds-th{display:flex;gap:8px;align-items:flex-start}.ds-tt{flex:1;margin:0;font-size:17px;line-height:20px;font-weight:800}.ds-tg{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-2px -4px -2px 0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--xbd-muted);cursor:pointer}.ds-tg:hover{background:var(--xbd-hover);color:var(--xbd-text)}.ds-st{margin:4px 0 0;font-size:13px;line-height:16px;color:var(--xbd-muted)}.ds-cs{display:grid;margin-top:12px;padding-top:8px;border-top:1px solid var(--xbd-rule)}.ds-cr{display:grid;grid-template-columns:minmax(0,1fr) 4ch 80px;column-gap:12px;align-items:center;min-height:32px;margin:0 -8px;padding:4px 8px;border:0;border-radius:4px;background:transparent;color:var(--xbd-text);font:inherit;text-align:left;cursor:pointer}.ds-cr:hover{background:var(--xbd-hover)}.ds-cl{color:var(--xbd-muted)}.ds-cnum{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.ds-tf{display:flex;justify-content:flex-end;margin-top:8px;font-size:13px;line-height:16px}.ds-tf a{color:var(--xbd-link);font-weight:700;text-decoration:none}.ds-tf a:hover{text-decoration:underline}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "X's primary button in the popup: ink fill, page-colour text, fully round.",
+      "html": "<button class=\"ds-primary\" type=\"button\">Open full report</button>",
+      "css": ":root{--xbd-bg:#fff;--xbd-hover:rgba(15,20,25,.04);--xbd-rule:#eff3f4;--xbd-rule-strong:#cfd9de;--xbd-text:#0f1419;--xbd-muted:#536471;--xbd-link:#0f75c4;--xbd-focus:#1d9bf0;}*:focus-visible{outline:2px solid var(--xbd-focus);outline-offset:2px;border-radius:2px}.ds-primary{font-family:TwitterChirp,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:block;width:100%;height:36px;padding:0 16px;border:0;border-radius:9999px;background:var(--xbd-text);color:var(--xbd-bg);font-size:15px;line-height:20px;font-weight:700;cursor:pointer;transition:background-color 120ms cubic-bezier(.16,1,.3,1)}.ds-primary:hover{background:color-mix(in srgb,var(--xbd-text) 88%,var(--xbd-bg))}.ds-primary:active{background:color-mix(in srgb,var(--xbd-text) 80%,var(--xbd-bg))}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Report filters: outlined pills; pressed fills with ink.",
+      "html": "<div class=\"ds-filters\"><button class=\"ds-chip\" aria-pressed=\"true\">All</button><button class=\"ds-chip\" aria-pressed=\"false\">Strong signals</button></div>",
+      "css": ":root{--xbd-bg:#fff;--xbd-hover:rgba(15,20,25,.04);--xbd-rule:#eff3f4;--xbd-rule-strong:#cfd9de;--xbd-text:#0f1419;--xbd-muted:#536471;--xbd-link:#0f75c4;--xbd-focus:#1d9bf0;}*:focus-visible{outline:2px solid var(--xbd-focus);outline-offset:2px;border-radius:2px}.ds-filters{display:flex;gap:8px}.ds-chip{font-family:TwitterChirp,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;min-height:32px;padding:0 16px;border:1px solid var(--xbd-rule-strong);border-radius:9999px;background:transparent;color:var(--xbd-text);font-size:15px;font-weight:700;cursor:pointer;transition:background-color 120ms ease-out}.ds-chip:hover{background:var(--xbd-hover)}.ds-chip[aria-pressed=true]{background:var(--xbd-text);border-color:var(--xbd-text);color:var(--xbd-bg)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Museum Wall Label",
+    "overview": "Every account the extension looks at gets the same small printed card a gallery hangs beside a work: what it is, how we know, a short note, and the evidence. The card sits inside X as if X had printed it. It uses X's own face (TwitterChirp), X's own theme neutrals for light, dim and dark, and X's own blue only where X uses it, for links and focus. There is no brand colour of its own.\n\nHierarchy comes from size and weight alone. The verdict is the heaviest thing on the card; the basis for it is a grey line under it, said once; the note is plain ink sentences; the evidence is a term, value and mark grid in which the strength of each fact is the length of an ink mark. The system rejects the category default outright: no red, amber or green score pill, no gauge, no percentages printed as text, no tinted reply rows.\n\nThe label is quiet until asked. On a profile it is one calm line that opens on tap; on a thread only replies with signals get a marker; the floating summary folds away. The only authored motion is the label opening.",
+    "keyCharacteristics": [
+      "One label anatomy everywhere: title, medium line, note, evidence grid, foot.",
+      "X's type and neutrals; blue for links and focus only; no tone colours.",
+      "Evidence as ink marks: solid toward automated, outlined toward a person, length is strength, a hairline baseline shows full length.",
+      "Strict 4px rhythm; 13px is the smallest text; tabular numerals on every number.",
+      "Native to X in light, dim and dark; English labels stay left to right on RTL pages."
+    ],
+    "rules": [
+      {
+        "name": "The No Badges Rule",
+        "body": "No coloured badge, pill, dot, gradient or tinted row ever states a verdict. If a verdict needs colour to be understood, the words are wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Blue Does Two Jobs Rule",
+        "body": "X's blue appears only as link text and as the focus ring (and its wash on a stepped-to reply). It never fills a button, marks a score or decorates a heading.",
+        "section": "colors"
+      },
+      {
+        "name": "The 13px Floor Rule",
+        "body": "Nothing is set below 13px/16px, in any surface, in any state.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only Floaters Cast Shadows Rule",
+        "body": "A shadow means the element is fixed above X's content (the reply card, the thread summary). Anything in the page flow is border-only.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do build every surface from the same anatomy: title, medium line, note, evidence grid, foot.",
+      "Do show strength as an evidence mark's length (`--xbd-len`), solid for toward automated and outlined for toward a person, over its 1px baseline.",
+      "Do say each fact once per surface: the score lives in the closed summary or the open medium line, never both.",
+      "Do use X's neutrals for each theme (Paper #ffffff / #15202b / #000000) and match X's `data-theme` on injected UI.",
+      "Do keep all spacing on the 4px steps and every number in tabular numerals.",
+      "Do keep the one authored moment: on open, the body fades and rises 4px over 280ms on `cubic-bezier(0.16, 1, 0.3, 1)`, and marks draw from the left with a 30ms stagger starting at 80ms; remove it under `prefers-reduced-motion`, where a stepped-to reply keeps a static Flash Wash instead.",
+      "Do redraw marks, scale and pressed states in system colours (CanvasText, GrayText, Highlight) under `forced-colors: active`.",
+      "Do keep English label text left to right and isolated on RTL pages."
+    ],
+    "donts": [
+      "Don't use red, amber, green or any tone colour for a verdict, and don't add coloured badges, pills, dots, gradients or tinted reply rows.",
+      "Don't print a percentage as text; put exact numbers in `aria-label` only.",
+      "Don't set anything below 13px.",
+      "Don't use Link Blue or Focus Blue for anything but links, link-buttons, focus and the flash wash.",
+      "Don't put an eyebrow or kicker above a title; the title is the first thing on a label.",
+      "Don't add new colours, shadows on in-flow elements, or a brand palette that makes the label look like another app.",
+      "Don't use #1d9bf0 as link text on white; use #0f75c4."
+    ]
+  }
+}

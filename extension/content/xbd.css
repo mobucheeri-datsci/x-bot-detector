@@ -1,24 +1,52 @@
 /* X Bot Detector: UI injected into x.com.
-   One set of tokens per X theme (light, dim, dark), set by data-theme. */
+   Direction: the museum wall label. Every account gets the same label anatomy
+   (title, medium line, note, evidence) on every surface, in X's own type and
+   neutrals. Hierarchy by size and weight only; no coloured badges. Evidence
+   strength is the length of an ink mark, never a percentage. 4px rhythm.
+
+   This file owns the shared tokens and atoms, then the profile panel.
+   The thread markers and floating summary live in xbd-thread.css. */
+
+/* ------------------------------------------------------------ tokens */
 
 .xbd-panel,
 .xbd-thread-panel,
-.xbd-card {
+.xbd-card,
+.xbd-dot {
+  /* theme: light (X "Default") */
   --xbd-bg: #ffffff;
-  --xbd-surface: #f7f9f9;
-  --xbd-border: #eff3f4;
-  --xbd-text: #0f1419;
-  --xbd-muted: #536471;
-  --xbd-accent: #1d9bf0;
-  --xbd-person: #00ba7c;
-  --xbd-unclear: #c77700;
-  --xbd-automated: #f4212e;
-  --xbd-neutral: #536471;
-  --xbd-zone-person: rgba(0, 186, 124, 0.18);
-  --xbd-zone-unclear: rgba(255, 173, 31, 0.22);
-  --xbd-zone-automated: rgba(244, 33, 46, 0.16);
-  --xbd-shadow: 0 8px 28px rgba(15, 20, 25, 0.14);
-  font-family: TwitterChirp, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --xbd-hover: rgba(15, 20, 25, 0.04);
+  --xbd-rule: #eff3f4;          /* hairlines between rows */
+  --xbd-rule-strong: #cfd9de;   /* label border, scale track, mark baseline */
+  --xbd-text: #0f1419;          /* ink: titles, values, evidence marks */
+  --xbd-muted: #536471;         /* medium line, terms, footers (5.9:1 on bg) */
+  --xbd-link: #0f75c4;          /* X's action blue, darkened on white for 4.8:1 text contrast */
+  --xbd-focus: #1d9bf0;         /* X's own action blue: focus rings */
+  --xbd-flash: rgba(29, 155, 240, 0.14);
+  --xbd-popover-shadow: 0 4px 16px rgba(15, 20, 25, 0.12), 0 1px 3px rgba(15, 20, 25, 0.08);
+
+  /* type: X's own face first; sizes in px on X's 15px base */
+  --xbd-font: TwitterChirp, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --xbd-size-small: 13px;  --xbd-lh-small: 16px;
+  --xbd-size-body: 15px;   --xbd-lh-body: 20px;
+  --xbd-size-sub: 17px;    --xbd-lh-sub: 20px;
+  --xbd-size-title: 20px;  --xbd-lh-title: 24px;
+
+  /* 4px rhythm */
+  --xbd-1: 4px; --xbd-2: 8px; --xbd-3: 12px; --xbd-4: 16px; --xbd-5: 20px; --xbd-6: 24px;
+
+  /* the label: small radius reads as a printed card, not an X widget */
+  --xbd-radius: 4px;
+
+  /* evidence marks */
+  --xbd-mark-h: 6px;
+  --xbd-mark-col: 96px;   /* full length = 100% of the explanation */
+
+  /* motion: one authored moment, the label opening */
+  --xbd-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --xbd-open-ms: 280ms;
+
+  font-family: var(--xbd-font);
   color: var(--xbd-text);
   -webkit-font-smoothing: antialiased;
   box-sizing: border-box;
@@ -26,399 +54,399 @@
 
 [data-theme="dim"].xbd-panel,
 [data-theme="dim"].xbd-thread-panel,
-[data-theme="dim"] .xbd-card,
-.xbd-card[data-theme="dim"] {
+[data-theme="dim"].xbd-card,
+[data-theme="dim"].xbd-dot,
+[data-theme="dim"] .xbd-card {
   --xbd-bg: #15202b;
-  --xbd-surface: #1e2732;
-  --xbd-border: #38444d;
+  --xbd-link: #1d9bf0;
+  --xbd-hover: rgba(247, 249, 249, 0.06);
+  --xbd-rule: #38444d;
+  --xbd-rule-strong: #4b5a66;
   --xbd-text: #f7f9f9;
   --xbd-muted: #8b98a5;
-  --xbd-unclear: #ffad1f;
-  --xbd-neutral: #8b98a5;
-  --xbd-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --xbd-flash: rgba(29, 155, 240, 0.22);
+  --xbd-popover-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 [data-theme="dark"].xbd-panel,
 [data-theme="dark"].xbd-thread-panel,
-[data-theme="dark"] .xbd-card,
-.xbd-card[data-theme="dark"] {
+[data-theme="dark"].xbd-card,
+[data-theme="dark"].xbd-dot,
+[data-theme="dark"] .xbd-card {
   --xbd-bg: #000000;
-  --xbd-surface: #16181c;
-  --xbd-border: #2f3336;
+  --xbd-link: #1d9bf0;
+  --xbd-hover: rgba(231, 233, 234, 0.06);
+  --xbd-rule: #2f3336;
+  --xbd-rule-strong: #4a4f54;
   --xbd-text: #e7e9ea;
-  --xbd-muted: #71767b;
-  --xbd-unclear: #ffad1f;
-  --xbd-neutral: #71767b;
-  --xbd-shadow: 0 8px 28px rgba(255, 255, 255, 0.08);
+  --xbd-muted: #8b9095;
+  --xbd-flash: rgba(29, 155, 240, 0.24);
+  --xbd-popover-shadow: 0 4px 16px rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 
 .xbd-panel *,
 .xbd-thread-panel *,
 .xbd-card * { box-sizing: border-box; }
 
-/* ------------------------------------------------------------ profile panel */
+.xbd-panel ::selection,
+.xbd-thread-panel ::selection,
+.xbd-card ::selection { background: var(--xbd-flash); }
 
-.xbd-panel {
-  margin: 12px 16px 4px;
-  padding: 14px 16px 12px;
-  border: 1px solid var(--xbd-border);
-  border-radius: 16px;
-  background: var(--xbd-bg);
-  font-size: 14px;
-  line-height: 1.4;
-}
+/* ------------------------------------------------------------ shared atoms */
 
-.xbd-panel-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.xbd-eyebrow {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--xbd-muted);
-}
-
-.xbd-verdict {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.xbd-verdict::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--xbd-tone, var(--xbd-neutral));
+/* An evidence mark: its length is its strength. Solid ink pushes toward
+   automated; an outlined mark pushes toward a person. A 1px baseline under
+   the full column shows what 100% would be. Set the length with
+   style="--xbd-len: 42%" on the .xbd-mark element. */
+.xbd-mark-cell {
+  position: relative;
+  width: var(--xbd-mark-col);
+  height: var(--xbd-mark-h);
   flex: none;
 }
 
-.xbd-score {
-  font-size: 13px;
-  color: var(--xbd-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.xbd-score strong { color: var(--xbd-text); font-size: 15px; }
-
-[data-label="human"] { --xbd-tone: var(--xbd-person); }
-[data-label="uncertain"] { --xbd-tone: var(--xbd-unclear); }
-[data-label="bot"] { --xbd-tone: var(--xbd-automated); }
-[data-label="organization"],
-[data-label="insufficient_data"],
-[data-label="automated"] { --xbd-tone: var(--xbd-neutral); }
-
-.xbd-scale { margin: 4px 0 12px; }
-
-.xbd-scale-track {
-  position: relative;
-  display: flex;
-  height: 8px;
-  border-radius: 999px;
-  overflow: visible;
-}
-
-.xbd-scale-zone:first-child { border-radius: 999px 0 0 999px; background: var(--xbd-zone-person); }
-.xbd-scale-zone:nth-child(2) { background: var(--xbd-zone-unclear); }
-.xbd-scale-zone:nth-child(3) { border-radius: 0 999px 999px 0; background: var(--xbd-zone-automated); }
-
-.xbd-scale-marker {
-  position: absolute;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
-  border-radius: 50%;
-  background: var(--xbd-tone, var(--xbd-neutral));
-  border: 2px solid var(--xbd-bg);
-  box-shadow: 0 0 0 1px var(--xbd-tone, var(--xbd-neutral));
-  transform: translateY(-50%);
-}
-
-.xbd-scale-labels {
-  display: flex;
-  margin-top: 6px;
-  font-size: 11px;
-  color: var(--xbd-muted);
-}
-
-.xbd-scale-labels span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; }
-.xbd-scale-labels span:nth-child(2) { text-align: center; }
-.xbd-scale-labels span:nth-child(3) { text-align: right; }
-
-.xbd-signals {
-  margin: 0 0 10px;
-  padding: 0;
-  list-style: none;
-}
-
-.xbd-signals li {
-  position: relative;
-  padding-left: 14px;
-  margin: 3px 0;
-}
-
-.xbd-signals li::before {
+.xbd-mark-cell::after {
   content: "";
   position: absolute;
-  left: 2px;
-  top: 0.6em;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--xbd-muted);
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--xbd-rule-strong);
 }
 
-.xbd-why {
-  border-top: 1px solid var(--xbd-border);
-  padding-top: 8px;
+.xbd-mark {
+  display: block;
+  width: max(var(--xbd-len, 0%), 18px); /* at 6px tall, the shortest mark is still a 3:1 bar, not a box */
+  height: var(--xbd-mark-h);
+  border-radius: 1px;
+  background: var(--xbd-text);
+  transform-origin: left center;
 }
 
-.xbd-why summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--xbd-accent);
-  list-style: none;
-  border-radius: 4px;
+.xbd-mark[data-dir="human"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--xbd-text);
 }
 
-.xbd-why summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* Shared focus ring and links: X's blue does only these jobs. */
+.xbd-panel :focus-visible,
+.xbd-thread-panel :focus-visible,
+.xbd-card :focus-visible,
+.xbd-dot:focus-visible {
+  outline: 2px solid var(--xbd-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
-.xbd-why summary::-webkit-details-marker { display: none; }
-
-.xbd-why summary::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.15s ease;
-}
-
-.xbd-why[open] summary::after { transform: translateY(1px) rotate(-135deg); }
-
-@media (prefers-reduced-motion: reduce) {
-  .xbd-why summary::after { transition: none; }
-}
-
-.xbd-why-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 10px;
-}
-
-.xbd-why-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--xbd-muted);
-  margin-bottom: 6px;
-}
-
-.xbd-bar { margin-bottom: 8px; }
-
-.xbd-bar-text {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 12px;
-}
-
-.xbd-bar-value { color: var(--xbd-muted); font-variant-numeric: tabular-nums; }
-
-.xbd-bar-track {
-  height: 4px;
-  margin-top: 3px;
-  border-radius: 999px;
-  background: var(--xbd-surface);
-}
-
-.xbd-bar-fill { height: 100%; border-radius: 999px; }
-.xbd-bar-fill[data-dir="bot"] { background: var(--xbd-automated); }
-.xbd-bar-fill[data-dir="human"] { background: var(--xbd-person); }
-
-.xbd-empty { font-size: 12px; color: var(--xbd-muted); }
-
-.xbd-facts {
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--xbd-muted);
-}
-
-.xbd-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--xbd-border);
-  font-size: 12px;
-  color: var(--xbd-muted);
-}
-
-.xbd-footer a,
+.xbd-panel a,
+.xbd-card a,
+.xbd-thread-panel a,
 .xbd-link-button {
-  color: var(--xbd-accent);
-  text-decoration: none;
+  color: var(--xbd-link);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
+  text-decoration: none;
+  text-underline-offset: 2px;
   background: none;
   border: 0;
   padding: 0;
   cursor: pointer;
 }
 
-.xbd-footer a:hover,
+.xbd-panel a:hover,
+.xbd-card a:hover,
+.xbd-thread-panel a:hover,
 .xbd-link-button:hover { text-decoration: underline; }
 
-.xbd-panel :focus-visible,
-.xbd-thread-panel :focus-visible,
-.xbd-dot:focus-visible {
-  outline: 2px solid var(--xbd-accent);
-  outline-offset: 2px;
-}
+/* ------------------------------------------------------------ profile panel */
 
-/* ------------------------------------------------------------ thread */
+/* A wall label under the profile header. Closed by default: one calm line
+   (verdict, score, chevron). Open: title, medium line, note, scale,
+   evidence, foot. */
 
-.xbd-dot {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  margin-left: 4px;
-  vertical-align: middle;
-  border-radius: 50%;
-  cursor: help;
-}
-
-.xbd-dot::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--xbd-dot, #c77700);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--xbd-dot, #c77700) 22%, transparent);
-}
-
-.xbd-dot[data-flag="possibly_suspicious"] { --xbd-dot: #e89b0c; }
-.xbd-dot[data-flag="suspicious"] { --xbd-dot: #f4212e; }
-
-article[data-xbd-flag="possibly_suspicious"] { box-shadow: inset 3px 0 0 #e89b0c; }
-article[data-xbd-flag="suspicious"] { box-shadow: inset 3px 0 0 #f4212e; }
-
-.xbd-card {
-  position: absolute;
-  top: 24px;
-  left: -8px;
-  z-index: 10000;
-  display: none;
-  width: 260px;
-  padding: 12px 14px;
-  border: 1px solid var(--xbd-border);
-  border-radius: 12px;
+.xbd-panel {
+  display: block;
+  margin: var(--xbd-3) var(--xbd-4) var(--xbd-1);
+  padding: 0;
+  border: 1px solid var(--xbd-rule-strong);
+  border-radius: var(--xbd-radius);
   background: var(--xbd-bg);
-  box-shadow: var(--xbd-shadow);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--xbd-size-body);
+  line-height: var(--xbd-lh-body);
+  font-weight: 400;
   text-align: left;
-  white-space: normal;
-  cursor: default;
+  overflow-wrap: break-word;
+  /* The panel's text is English; on an RTL X page it must not flip. */
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
-.xbd-dot:hover .xbd-card,
-.xbd-dot:focus .xbd-card,
-.xbd-dot:focus-within .xbd-card { display: block; }
+.xbd-panel p { margin: 0; }
 
-.xbd-card-title { display: block; font-weight: 700; margin-bottom: 4px; }
-.xbd-card ul { margin: 0; padding-left: 16px; }
-.xbd-card-note { display: block; margin-top: 8px; font-size: 11px; color: var(--xbd-muted); }
+/* -------- the one line: the summary is the whole hit area */
 
-.xbd-thread-panel {
-  position: fixed;
-  right: 20px;
-  bottom: 96px; /* clears X's own buttons in the corner */
-  z-index: 9999;
-  width: 252px;
-  padding: 12px;
-  border: 1px solid var(--xbd-border);
-  border-radius: 16px;
-  background: var(--xbd-bg);
-  box-shadow: var(--xbd-shadow);
-  font-size: 13px;
-}
-
-.xbd-thread-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.xbd-thread-title { font-weight: 700; font-size: 15px; }
-.xbd-thread-status { font-size: 12px; color: var(--xbd-muted); text-align: right; }
-
-.xbd-thread-counts { display: grid; gap: 4px; }
-
-.xbd-count {
+.xbd-summary {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--xbd-text);
-  font: inherit;
-  text-align: left;
+  gap: var(--xbd-2);
+  min-height: 44px;
+  padding: 0 var(--xbd-4);
+  list-style: none;
   cursor: pointer;
+  border-radius: calc(var(--xbd-radius) - 1px);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms linear;
 }
 
-.xbd-count:hover:not(:disabled) { background: var(--xbd-surface); }
-.xbd-count:disabled { cursor: default; }
+.xbd-summary::-webkit-details-marker { display: none; }
+.xbd-summary::marker { content: ""; }
 
-.xbd-count-num {
-  min-width: 28px;
+/* Only the closed line tints on hover: once open, the title shares the label's ground. */
+.xbd-panel:not([open]) > .xbd-summary:hover { background: var(--xbd-hover); }
+
+.xbd-panel > .xbd-summary:focus-visible {
+  outline-offset: -2px;
+  border-radius: calc(var(--xbd-radius) - 1px);
+}
+
+.xbd-title {
+  min-width: 0;
+  font-size: var(--xbd-size-body);
+  line-height: var(--xbd-lh-body);
   font-weight: 700;
-  font-size: 15px;
+  color: var(--xbd-text);
+  text-wrap: balance;
+}
+
+.xbd-summary-score {
+  flex: none;
+  color: var(--xbd-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.xbd-chevron {
+  flex: none;
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  color: var(--xbd-muted);
+  transition: transform var(--xbd-open-ms) var(--xbd-ease);
+}
+
+/* -------- open: the line becomes the label's title */
+
+.xbd-panel[open] > .xbd-summary {
+  align-items: flex-start;
+  padding-top: var(--xbd-4);
+  border-radius: calc(var(--xbd-radius) - 1px) calc(var(--xbd-radius) - 1px) 0 0;
+}
+
+.xbd-panel[open] .xbd-title {
+  font-size: 23px;
+  line-height: 28px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.xbd-panel[open] .xbd-summary-score { display: none; }
+
+.xbd-panel[open] .xbd-chevron {
+  margin-top: var(--xbd-1);
+  transform: rotate(180deg);
+}
+
+.xbd-body {
+  padding: 0 var(--xbd-4) var(--xbd-4);
+}
+
+.xbd-panel[open] > .xbd-body {
+  animation: xbd-panel-rise var(--xbd-open-ms) var(--xbd-ease) both;
+}
+
+.xbd-panel .xbd-medium {
+  margin-top: var(--xbd-1);
+  color: var(--xbd-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.xbd-count[data-flag="suspicious"] .xbd-count-num { color: #f4212e; }
-.xbd-count[data-flag="possibly_suspicious"] .xbd-count-num { color: var(--xbd-unclear); }
-.xbd-count[data-flag="typical"] .xbd-count-num { color: var(--xbd-muted); }
-.xbd-count-label { color: var(--xbd-muted); }
+.xbd-panel .xbd-note {
+  margin-top: var(--xbd-3);
+  max-width: 65ch;
+  color: var(--xbd-text);
+  text-wrap: pretty;
+}
 
-.xbd-thread-actions {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--xbd-border);
+/* -------- scale: hairline track, the Unclear band, an ink tick at the score */
+
+.xbd-scale {
+  margin-top: var(--xbd-4);
+  container: xbd-scale / inline-size;
+}
+
+.xbd-scale-rail {
+  position: relative;
+  height: 16px;
+}
+
+.xbd-scale-track,
+.xbd-scale-band {
+  position: absolute;
+  top: 7px;
+  height: 2px;
+}
+
+.xbd-scale-track {
+  left: 0;
+  right: 0;
+  background: var(--xbd-rule-strong);
+}
+
+.xbd-scale-band { background: var(--xbd-muted); }
+
+.xbd-scale-tick {
+  position: absolute;
+  top: 0;
+  left: clamp(0px, calc(var(--xbd-at, 0%) - 1px), calc(100% - 2px));
+  width: 2px;
+  height: 16px;
+  background: var(--xbd-text);
+}
+
+.xbd-scale-ends {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--xbd-1);
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  color: var(--xbd-muted);
+  white-space: nowrap;
+}
+
+.xbd-scale-mid {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+/* In a narrow column "Unclear" would run into "Like automation" (the band sits
+   near 70%), so it drops to its own line, still centred on the band. */
+@container xbd-scale (max-width: 460px) {
+  .xbd-scale-ends { padding-bottom: var(--xbd-lh-small); }
+  .xbd-scale-mid { top: var(--xbd-lh-small); }
+}
+
+/* -------- evidence: term / value / mark, in two groups */
+
+.xbd-evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--xbd-mark-col);
+  column-gap: var(--xbd-3);
+  row-gap: var(--xbd-2);
+  margin-top: var(--xbd-4);
+  padding-top: var(--xbd-3);
+  border-top: 1px solid var(--xbd-rule);
+}
+
+.xbd-ev-group,
+.xbd-ev-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.xbd-ev-group { row-gap: var(--xbd-2); }
+.xbd-ev-group + .xbd-ev-group { margin-top: var(--xbd-1); }
+
+.xbd-ev-head,
+.xbd-ev-empty { grid-column: 1 / -1; }
+
+.xbd-ev-head {
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  font-weight: 700;
+  color: var(--xbd-text);
+}
+
+.xbd-ev-term { min-width: 0; color: var(--xbd-muted); }
+
+.xbd-ev-value {
+  font-weight: 700;
+  color: var(--xbd-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   text-align: right;
 }
 
-.xbd-flash { animation: xbd-flash 1.2s ease-out; }
+.xbd-ev-empty { color: var(--xbd-muted); }
 
-@keyframes xbd-flash {
-  from { background-color: rgba(29, 155, 240, 0.18); }
-  to { background-color: transparent; }
+.xbd-panel[open] .xbd-ev-row .xbd-mark {
+  animation: xbd-panel-draw var(--xbd-open-ms) var(--xbd-ease) both;
+  animation-delay: calc(80ms + var(--xbd-i, 0) * 30ms);
+}
+
+/* -------- foot: what was not used and where facts came from; one action */
+
+.xbd-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--xbd-6);
+  margin-top: var(--xbd-4);
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  color: var(--xbd-muted);
+}
+
+.xbd-foot-facts {
+  display: grid;
+  row-gap: var(--xbd-1);
+  min-width: 0;
+}
+
+.xbd-panel .xbd-foot-action {
+  flex: none;
+  margin: calc(-1 * var(--xbd-1)) 0 calc(-1 * var(--xbd-1)) auto;
+  padding: var(--xbd-1) 0;
+  white-space: nowrap;
+}
+
+/* -------- the one authored moment: the label opening */
+
+@keyframes xbd-panel-rise {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes xbd-panel-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* -------- forced colours: backgrounds and shadows are dropped, so the scale
+   and the marks are redrawn in system colours */
+
+@media (forced-colors: active) {
+  .xbd-panel .xbd-mark,
+  .xbd-panel .xbd-scale-tick,
+  .xbd-panel .xbd-scale-band { forced-color-adjust: none; background: CanvasText; }
+
+  .xbd-panel .xbd-scale-track,
+  .xbd-panel .xbd-mark-cell::after { forced-color-adjust: none; background: GrayText; }
+
+  .xbd-panel .xbd-mark[data-dir="human"] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px CanvasText;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xbd-flash { animation: none; }
+  .xbd-summary,
+  .xbd-chevron { transition: none; }
+
+  .xbd-panel[open] > .xbd-body,
+  .xbd-panel[open] .xbd-ev-row .xbd-mark { animation: none; }
 }

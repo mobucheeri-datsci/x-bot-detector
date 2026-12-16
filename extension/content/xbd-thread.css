@@ -1,0 +1,337 @@
+/* X Bot Detector: thread markers, reply cards and the floating thread summary.
+   Tokens and shared atoms (.xbd-mark, focus, links) live in xbd.css, which loads first. */
+
+/* ============================================================ THREAD */
+
+/* ------------------------------------------------------------ reply marker */
+
+/* A small inline label after the handle: the flag in words, then a short mark.
+   Strong: ink 700 and a 16px solid mark. Weak: muted 400 and an 8px outlined
+   mark. The reply itself is never tinted or barred; data-xbd-flag stays
+   unstyled. Negative block margins give a 24px hit area without growing X's row.
+   It keeps the row's own direction (an RTL row puts it on the left) and
+   isolates its text so it never reorders the handle beside it. */
+.xbd-dot {
+  --xbd-mark-h: 6px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--xbd-1);
+  min-height: 24px;
+  margin-block: -2px;
+  margin-inline: var(--xbd-1) 0;
+  unicode-bidi: isolate;
+  padding: 0 var(--xbd-1);
+  border-radius: var(--xbd-radius);
+  vertical-align: middle;
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xbd-dot:hover,
+.xbd-dot[aria-expanded="true"] { background: var(--xbd-hover); }
+
+.xbd-dot[data-flag="possibly_suspicious"] {
+  color: var(--xbd-muted);
+  font-weight: 400;
+}
+
+.xbd-dot .xbd-mark { width: 16px; }
+.xbd-dot[data-flag="possibly_suspicious"] .xbd-mark { width: 8px; }
+
+/* ------------------------------------------------------------ reply card */
+
+/* The label anatomy at small scale: title (flag), medium line, note (reasons).
+   Lives on <body> and is placed by thread.js, so the reply cannot clip it. */
+.xbd-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  display: block;
+  width: min(280px, calc(100vw - 16px));
+  margin: 0;
+  padding: var(--xbd-3) var(--xbd-4);
+  border: 1px solid var(--xbd-rule-strong);
+  border-radius: var(--xbd-radius);
+  background: var(--xbd-bg);
+  box-shadow: var(--xbd-popover-shadow);
+  font-size: var(--xbd-size-body);
+  line-height: var(--xbd-lh-body);
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: default;
+}
+
+.xbd-card[hidden] { display: none; }
+
+.xbd-card-title {
+  margin: 0;
+  font-size: var(--xbd-size-body);
+  line-height: var(--xbd-lh-body);
+  font-weight: 800;
+  color: var(--xbd-text);
+}
+
+.xbd-card-medium {
+  margin: var(--xbd-1) 0 0;
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  color: var(--xbd-muted);
+}
+
+.xbd-card-note {
+  margin: var(--xbd-2) 0 0;
+  padding: 0;
+  color: var(--xbd-text);
+  font-variant-numeric: tabular-nums;
+}
+
+ul.xbd-card-note {
+  padding-left: var(--xbd-4);
+  list-style: disc outside;
+}
+
+ul.xbd-card-note li { margin: 0; padding: 0; }
+ul.xbd-card-note li + li { margin-top: var(--xbd-1); }
+ul.xbd-card-note li::marker { color: var(--xbd-muted); }
+
+/* Reasons are stored lower case for the report; capitalise for display only. */
+p.xbd-card-note::first-letter,
+ul.xbd-card-note li::first-letter { text-transform: uppercase; }
+
+/* A Community Note is a fact about the reply, not a signal: a muted line after the list. */
+.xbd-card-fact {
+  margin: var(--xbd-2) 0 0;
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  color: var(--xbd-muted);
+}
+
+/* The label is English and laid out left to right; on an RTL page it keeps
+   that order and does not leak its direction into X's text. */
+.xbd-thread-panel,
+.xbd-card {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* ------------------------------------------------------------ floating summary */
+
+/* Title sentence, medium line, evidence grid of counts, then "Open report".
+   [data-quiet] (nothing flagged, or nothing checked yet) keeps the same box
+   with only the title and medium line. */
+.xbd-thread-panel {
+  --xbd-mark-col: 80px;
+  position: fixed;
+  right: var(--xbd-5);
+  bottom: 96px; /* clears X's own buttons in the corner */
+  z-index: 9999;
+  width: 280px;
+  max-width: calc(100vw - 40px);
+  margin: 0;
+  padding: var(--xbd-3) var(--xbd-4);
+  border: 1px solid var(--xbd-rule-strong);
+  border-radius: var(--xbd-radius);
+  background: var(--xbd-bg);
+  box-shadow: var(--xbd-popover-shadow);
+  font-size: var(--xbd-size-body);
+  line-height: var(--xbd-lh-body);
+  text-align: left;
+}
+
+.xbd-thread-panel[hidden] { display: none; }
+
+/* Title row: the title sentence and the minimise disclosure. The 24px button
+   sits in the 20px title line on negative block margins. */
+.xbd-thread-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--xbd-2);
+}
+
+.xbd-thread-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: var(--xbd-size-sub);
+  line-height: var(--xbd-lh-sub);
+  font-weight: 800;
+  color: var(--xbd-text);
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+
+.xbd-thread-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px calc(-1 * var(--xbd-1)) -2px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--xbd-radius);
+  background: transparent;
+  color: var(--xbd-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.xbd-thread-toggle:hover {
+  background: var(--xbd-hover);
+  color: var(--xbd-text);
+}
+
+.xbd-thread-toggle-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  transition: transform 200ms var(--xbd-ease);
+}
+
+/* Folded: the chevron points up, to open the summary again. */
+.xbd-thread-toggle[aria-expanded="false"] .xbd-thread-toggle-icon { transform: rotate(180deg); }
+
+.xbd-thread-body[hidden] { display: none; }
+
+/* Visually hidden, still read: the step announcements. */
+.xbd-thread-panel .xbd-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.xbd-thread-status {
+  margin: var(--xbd-1) 0 0;
+  padding: 0;
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  color: var(--xbd-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Evidence grid: each row is a button. Fixed value and mark columns keep the
+   three rows aligned without a shared grid. */
+.xbd-thread-counts {
+  display: grid;
+  gap: 0;
+  margin-top: var(--xbd-3);
+  padding-top: var(--xbd-2);
+  border-top: 1px solid var(--xbd-rule);
+}
+
+.xbd-count {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4ch var(--xbd-mark-col);
+  column-gap: var(--xbd-3);
+  align-items: center;
+  width: calc(100% + 2 * var(--xbd-2));
+  min-height: 32px;
+  margin: 0 calc(-1 * var(--xbd-2));
+  padding: var(--xbd-1) var(--xbd-2);
+  border: 0;
+  border-radius: var(--xbd-radius);
+  background: transparent;
+  color: var(--xbd-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.xbd-count:hover:not(:disabled) { background: var(--xbd-hover); }
+
+.xbd-count:disabled {
+  cursor: default;
+  color: var(--xbd-text);
+  opacity: 1;
+}
+
+.xbd-count-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--xbd-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.xbd-count-num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--xbd-text);
+}
+
+/* A count of zero draws no mark; the baseline alone shows the empty share. */
+.xbd-count .xbd-mark[data-empty] { visibility: hidden; }
+
+/* "No signals": a 1px muted line, so it never reads as evidence either way. */
+.xbd-count .xbd-mark[data-dir="none"] {
+  height: 1px;
+  margin-top: calc((var(--xbd-mark-h) - 1px) / 2);
+  background: var(--xbd-muted);
+  box-shadow: none;
+}
+
+.xbd-thread-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--xbd-2);
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+}
+
+.xbd-thread-foot .xbd-link-button {
+  min-height: 24px;
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+}
+
+.xbd-thread-panel[data-quiet] .xbd-thread-counts,
+.xbd-thread-panel[data-quiet] .xbd-thread-foot { display: none; }
+
+/* ------------------------------------------------------------ stepping to a reply */
+
+/* thread.js lends the reply --xbd-flash and --xbd-ease from the panel while it flashes. */
+.xbd-flash { animation: xbd-flash 1200ms var(--xbd-ease, ease-out); }
+
+@keyframes xbd-flash {
+  0%, 24% { background-color: var(--xbd-flash, transparent); }
+  100% { background-color: transparent; }
+}
+
+/* Reduced motion: no fade, but the stepped-to reply still holds a static
+   highlight until thread.js removes the class. */
+@media (prefers-reduced-motion: reduce) {
+  .xbd-flash {
+    animation: none;
+    background-color: var(--xbd-flash);
+  }
+  .xbd-thread-toggle-icon { transition: none; }
+}
+
+/* Windows high contrast: keep marks visible as system ink. */
+@media (forced-colors: active) {
+  .xbd-dot .xbd-mark,
+  .xbd-count .xbd-mark { forced-color-adjust: none; background: CanvasText; }
+  .xbd-dot .xbd-mark[data-dir="human"],
+  .xbd-count .xbd-mark[data-dir="human"] { background: transparent; box-shadow: inset 0 0 0 1.5px CanvasText; }
+  .xbd-count .xbd-mark[data-dir="none"] { background: GrayText; }
+  .xbd-count .xbd-mark-cell::after { forced-color-adjust: none; background: GrayText; }
+}

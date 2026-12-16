@@ -72,7 +72,7 @@
     const facts = { ...result.facts, ...about };
 
     if (facts.automated_by) {
-      state = { status: "scored", handle, data: localResult(handle, "automated", "Says it is automated", [`This account labels itself as automated, run by @${facts.automated_by}.`]), facts };
+      state = { status: "scored", handle, data: localResult(handle, "automated", "Says it is automated", [`Run by @${facts.automated_by}, according to the account's own label.`]), facts };
       injectPanel(state.data, facts);
       return;
     }
@@ -127,11 +127,22 @@
 
   // ---------------------------------------------------------------- panel
 
+  // The panel is a wall label: closed it is one calm line (verdict, score,
+  // chevron); open it reads title, medium line, note, scale, evidence, foot.
+
+  const ISSUE_URL = "https://github.com/mobucheeri-datsci/x-bot-detector/issues/new?template=inaccurate_score.yml";
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const UNSCORED = new Set(["organization", "insufficient_data", "automated"]);
+
   function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
     for (const [key, value] of Object.entries(attrs || {})) {
-      if (key === "style") Object.assign(node.style, value);
-      else node.setAttribute(key, value);
+      if (key === "style") {
+        for (const [prop, v] of Object.entries(value)) {
+          if (prop.startsWith("--")) node.style.setProperty(prop, v);
+          else node.style[prop] = v;
+        }
+      } else node.setAttribute(key, value);
     }
     for (const child of children.flat()) {
       if (child === null || child === undefined) continue;
@@ -140,48 +151,119 @@
     return node;
   }
 
+  function chevron() {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "xbd-chevron");
+    svg.setAttribute("viewBox", "0 0 20 20");
+    svg.setAttribute("width", "20");
+    svg.setAttribute("height", "20");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", "M5 7.5l5 5 5-5");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-width", "1.5");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.append(path);
+    return svg;
+  }
+
   function removePanel() {
     const existing = document.getElementById("xbd-panel");
     if (existing) existing.remove();
   }
 
+  function clampPct(v) {
+    return Math.max(0, Math.min(100, Number(v) || 0));
+  }
+
+  // A hairline track, the Unclear band drawn in grey, and an ink tick at the score.
   function scale(data) {
-    const pct = (v) => Math.max(0, Math.min(100, v * 100));
+    const pct = (v) => clampPct(v * 100);
     const low = pct(data.threshold - data.margin);
     const high = pct(data.threshold + data.margin);
-    return el("div", { class: "xbd-scale", role: "img", "aria-label": `Score ${data.bot_score} out of 100. Unclear from ${Math.round(low)} to ${Math.round(high)}.` },
-      el("div", { class: "xbd-scale-track" },
-        el("div", { class: "xbd-scale-zone", style: { width: `${low}%` } }),
-        el("div", { class: "xbd-scale-zone", style: { width: `${high - low}%` } }),
-        el("div", { class: "xbd-scale-zone", style: { width: `${100 - high}%` } }),
-        el("div", { class: "xbd-scale-marker", style: { left: `${pct(data.bot_probability)}%` } })),
-      el("div", { class: "xbd-scale-labels", "aria-hidden": "true" },
-        el("span", { style: { width: `${low}%` } }, "Person-like"),
-        el("span", { style: { width: `${high - low}%` } }, "Unclear"),
-        el("span", { style: { width: `${100 - high}%` } }, "Automated")));
+    const at = pct(data.bot_probability);
+    return el("div", { class: "xbd-scale", role: "img", "aria-label": `Score ${data.bot_score} of 100, where 0 is like a person and 100 is like automation. Unclear from ${Math.round(low)} to ${Math.round(high)}.` },
+      el("div", { class: "xbd-scale-rail" },
+        el("span", { class: "xbd-scale-track" }),
+        el("span", { class: "xbd-scale-band", style: { left: `${low}%`, width: `${high - low}%` } }),
+        el("span", { class: "xbd-scale-tick", style: { "--xbd-at": `${at}%` } })),
+      el("div", { class: "xbd-scale-ends" },
+        el("span", { class: "xbd-scale-end" }, "Like a person"),
+        el("span", { class: "xbd-scale-mid", style: { left: `${(low + high) / 2}%` } }, "Unclear"),
+        el("span", { class: "xbd-scale-end" }, "Like automation")));
   }
 
-  function bars(entries, direction) {
-    if (!entries || entries.length === 0) return [el("div", { class: "xbd-empty" }, "No strong signals")];
-    return entries.map((entry) => {
-      const pct = Math.round(entry.percentage || 0);
-      return el("div", { class: "xbd-bar" },
-        el("div", { class: "xbd-bar-text" },
-          el("span", {}, entry.description || entry.feature),
-          el("span", { class: "xbd-bar-value" }, entry.value)),
-        el("div", { class: "xbd-bar-track", role: "img", "aria-label": `${pct} percent of the explanation` },
-          el("div", { class: "xbd-bar-fill", "data-dir": direction, style: { width: `${pct}%` } })));
-    });
+  // One evidence group: a heading row, then term / value / mark rows.
+  // `start` continues the row count across groups so the marks draw in one sweep.
+  function bars(entries, direction, heading, start) {
+    const headingId = `xbd-ev-${direction}`;
+    const rows = !entries || entries.length === 0
+      ? [el("div", { class: "xbd-ev-empty" }, "No strong signals")]
+      : entries.map((entry, i) => {
+        const pct = Math.round(clampPct(entry.percentage));
+        return el("div", { class: "xbd-ev-row", style: { "--xbd-i": String(start + i) } },
+          el("span", { class: "xbd-ev-term" }, termCase(entry.description || entry.feature)),
+          el("span", { class: "xbd-ev-value" }, entry.value),
+          el("span", { class: "xbd-mark-cell", role: "img", "aria-label": `${pct} percent of the explanation` },
+            el("span", { class: "xbd-mark", "data-dir": direction, style: { "--xbd-len": `${pct}%` } })));
+      });
+    return el("div", { class: "xbd-ev-group", role: "group", "aria-labelledby": headingId },
+      el("div", { class: "xbd-ev-head", id: headingId }, heading),
+      rows);
   }
 
-  function factLines(data, facts) {
+  function evidence(contributions) {
+    const towardBot = contributions.toward_bot || [];
+    const towardHuman = contributions.toward_human || [];
+    return el("div", { class: "xbd-evidence" },
+      bars(towardBot, "bot", "Toward automated", 0),
+      bars(towardHuman, "human", "Toward person", towardBot.length));
+  }
+
+  // A missing join date already has its own signal in the note
+  // ("Join date not visible, so the score is less certain"); say it there only,
+  // as the popup does.
+  const JOIN_DATE_SIGNAL = /^join date not visible/i;
+
+  function factLines(data, facts, scored) {
     const lines = [];
     if (facts.verified_since) lines.push(`Verified since ${facts.verified_since}, from About this account`);
     if (facts.connected_via) lines.push(`Connected via ${facts.connected_via}`);
     const names = { account_age_days: "join date", bio: "bio", verified_type: "checkmark type" };
-    const unknown = (data.missing_fields || []).map((f) => names[f]).filter(Boolean);
-    if (unknown.length) lines.push(`Not visible, so not used: ${unknown.join(", ")}`);
+    const joinDateInNote = (data.signals || []).some((s) => JOIN_DATE_SIGNAL.test(String(s).trim()));
+    const unknown = (data.missing_fields || [])
+      .filter((f) => !(f === "account_age_days" && joinDateInNote))
+      .map((f) => names[f])
+      .filter(Boolean);
+    if (scored && unknown.length) lines.push(`Not visible, so not used: ${unknown.join(", ")}`);
     return lines;
+  }
+
+  // The API's feature descriptions are lowercase phrases; show them as labels.
+  function termCase(text) {
+    const t = String(text || "");
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  function sentence(text) {
+    const s = String(text || "").trim();
+    if (!s) return "";
+    return /[.!?]$/.test(s) ? s : `${s}.`;
+  }
+
+  // The signals as plain sentences. A signal that opens by restating the title
+  // ("Verified organization. ...") loses that opening, so nothing is said twice.
+  function noteText(data) {
+    if (data.label === "insufficient_data") return "Not enough of this profile is visible to score it.";
+    const title = sentence(data.display_label).toLowerCase();
+    return (data.signals || [])
+      .map(sentence)
+      .map((s) => (title && s.toLowerCase().startsWith(title) ? s.slice(title.length).trim() : s))
+      .filter(Boolean)
+      .join(" ");
   }
 
   function injectPanel(data, facts) {
@@ -189,27 +271,36 @@
     const header = xpage.findProfileHeader(data.username);
     if (!header || !header.parentElement) return;
 
-    const scored = typeof data.bot_probability === "number" && data.label !== "organization";
-    const contribs = data.contributions || { toward_bot: [], toward_human: [] };
-    const facts_ = factLines(data, facts);
+    const scored = typeof data.bot_probability === "number" && !UNSCORED.has(data.label);
+    const note = noteText(data);
+    const footLines = factLines(data, facts, scored);
+    const medium = scored
+      ? `${data.bot_score} of 100 · An estimate from public profile numbers, not a verdict.`
+      // The organization and not-enough-data notes already say the account is not scored.
+      : data.label === "automated" ? "Not scored." : null;
 
-    const panel = el("section", { id: "xbd-panel", class: "xbd-panel", "data-theme": XBD.theme(), "data-label": data.label, "aria-label": "Bot Detector" },
-      el("div", { class: "xbd-panel-top" },
-        el("div", {},
-          el("div", { class: "xbd-eyebrow" }, "Bot Detector"),
-          el("div", { class: "xbd-verdict" }, data.display_label || "Unknown")),
-        scored ? el("div", { class: "xbd-score" }, el("strong", {}, String(data.bot_score)), " / 100") : null),
+    const summary = el("summary", { class: "xbd-summary" },
+      el("span", { class: "xbd-title" }, data.display_label || "Unknown"),
+      scored ? el("span", { class: "xbd-summary-score" }, `${data.bot_score} of 100`) : null,
+      chevron());
+
+    const body = el("div", { class: "xbd-body" },
+      medium ? el("p", { class: "xbd-medium" }, medium) : null,
+      note ? el("p", { class: "xbd-note" }, note) : null,
       scored ? scale(data) : null,
-      el("ul", { class: "xbd-signals" }, (data.signals || []).map((s) => el("li", {}, s))),
-      scored ? el("details", { class: "xbd-why" },
-        el("summary", {}, "Why this score"),
-        el("div", { class: "xbd-why-grid" },
-          el("div", {}, el("div", { class: "xbd-why-title" }, "Toward automated"), bars(contribs.toward_bot, "bot")),
-          el("div", {}, el("div", { class: "xbd-why-title" }, "Toward person"), bars(contribs.toward_human, "human")))) : null,
-      facts_.length ? el("div", { class: "xbd-facts" }, facts_.map((line) => el("div", {}, line))) : null,
-      el("div", { class: "xbd-footer" },
-        el("span", {}, "An estimate from public profile numbers, not a verdict."),
-        el("a", { href: "https://github.com/mobucheeri-datsci/x-bot-detector/issues/new?template=inaccurate_score.yml", target: "_blank", rel: "noopener noreferrer" }, "Wrong score?")));
+      scored && data.contributions ? evidence(data.contributions) : null,
+      el("div", { class: "xbd-foot" },
+        footLines.length ? el("div", { class: "xbd-foot-facts" }, footLines.map((line) => el("p", {}, line))) : null,
+        el("a", { class: "xbd-foot-action", href: ISSUE_URL, target: "_blank", rel: "noopener noreferrer" }, "Wrong score?")));
+
+    const panel = el("details", {
+      id: "xbd-panel",
+      class: "xbd-panel",
+      dir: "ltr",
+      "data-theme": XBD.theme(),
+      "data-label": data.label,
+      "aria-label": "Second opinion on this account",
+    }, summary, body);
 
     header.parentElement.insertBefore(panel, header.nextSibling);
   }

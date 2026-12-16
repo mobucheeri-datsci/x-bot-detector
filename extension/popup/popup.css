@@ -1,164 +1,394 @@
+/* X Bot Detector: toolbar popup.
+   The same wall label as the profile panel and the thread summary: title,
+   medium line, note, evidence, foot. The popup cannot use xbd.css's scoped
+   selectors, so the tokens are copied here as :root variables (light from
+   X "Default", dark from X "Lights out") and the mark atom is reproduced.
+   Keep these values in step with the tokens section of xbd.css. */
+
+/* ------------------------------------------------------------ tokens */
+
 :root {
-  --bg: #ffffff;
-  --surface: #f7f9f9;
-  --border: #eff3f4;
-  --text: #0f1419;
-  --muted: #536471;
-  --accent: #1d9bf0;
-  --person: #00ba7c;
-  --unclear: #c77700;
-  --automated: #f4212e;
-  --neutral: #536471;
-  --zone-person: rgba(0, 186, 124, 0.18);
-  --zone-unclear: rgba(255, 173, 31, 0.22);
-  --zone-automated: rgba(244, 33, 46, 0.16);
+  --xbd-bg: #ffffff;
+  --xbd-hover: rgba(15, 20, 25, 0.04);
+  --xbd-rule: #eff3f4;
+  --xbd-rule-strong: #cfd9de;
+  --xbd-text: #0f1419;
+  --xbd-muted: #536471;
+  --xbd-link: #0f75c4;
+  --xbd-focus: #1d9bf0;
+  --xbd-flash: rgba(29, 155, 240, 0.14);
+
+  --xbd-font: TwitterChirp, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --xbd-size-small: 13px;  --xbd-lh-small: 16px;
+  --xbd-size-body: 15px;   --xbd-lh-body: 20px;
+  --xbd-size-sub: 17px;    --xbd-lh-sub: 20px;
+  --xbd-size-title: 20px;  --xbd-lh-title: 24px;
+
+  --xbd-1: 4px; --xbd-2: 8px; --xbd-3: 12px; --xbd-4: 16px; --xbd-5: 20px; --xbd-6: 24px;
+
+  --xbd-radius: 4px;
+
+  --xbd-mark-h: 6px;
+  --xbd-mark-col: 64px;  /* narrower than the panel so terms hold one line at 340px */
+
+  --xbd-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --surface: #16181c;
-    --border: #2f3336;
-    --text: #e7e9ea;
-    --muted: #71767b;
-    --unclear: #ffad1f;
-    --neutral: #71767b;
+    --xbd-bg: #000000;
+    --xbd-link: #1d9bf0;
+    --xbd-hover: rgba(231, 233, 234, 0.06);
+    --xbd-rule: #2f3336;
+    --xbd-rule-strong: #4a4f54;
+    --xbd-text: #e7e9ea;
+    --xbd-muted: #8b9095;
+    --xbd-flash: rgba(29, 155, 240, 0.24);
   }
 }
 
-* { box-sizing: border-box; }
+/* ------------------------------------------------------------ page */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { background: var(--xbd-bg); }
 
 body {
   width: 340px;
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--xbd-bg);
+  color: var(--xbd-text);
+  font-family: var(--xbd-font);
+  font-size: var(--xbd-size-body);
+  line-height: var(--xbd-lh-body);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  caret-color: var(--xbd-link);
 }
 
-.top {
+::selection { background: var(--xbd-flash); }
+
+h1,
+h2,
+p,
+dl,
+dd { margin: 0; }
+
+a {
+  color: var(--xbd-link);
+  font-weight: 700;
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:hover { text-decoration: underline; }
+
+:focus-visible {
+  outline: 2px solid var(--xbd-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* The window's title bar: icon and product name. Not a label above the title. */
+.bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
+  gap: var(--xbd-2);
+  padding: var(--xbd-3) var(--xbd-4);
+  border-bottom: 1px solid var(--xbd-rule);
 }
 
-.brand { font-weight: 700; font-size: 15px; }
+.bar img { display: block; flex: none; }
 
-main { padding: 16px; min-height: 120px; }
-
-.muted { color: var(--muted); }
-.small { font-size: 12px; }
-
-.handle { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-
-.verdict-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.verdict {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 18px;
+.bar-name {
+  font-size: var(--xbd-size-body);
+  line-height: var(--xbd-lh-body);
   font-weight: 700;
 }
 
-.verdict::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--tone, var(--neutral));
-  flex: none;
+main {
+  min-height: 128px;
+  padding: var(--xbd-4);
 }
-
-[data-label="human"] { --tone: var(--person); }
-[data-label="uncertain"] { --tone: var(--unclear); }
-[data-label="bot"] { --tone: var(--automated); }
-
-.score { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.score strong { color: var(--text); font-size: 15px; }
-
-.scale { margin: 4px 0 14px; }
-.track { position: relative; display: flex; height: 8px; }
-.zone:nth-child(1) { background: var(--zone-person); border-radius: 999px 0 0 999px; }
-.zone:nth-child(2) { background: var(--zone-unclear); }
-.zone:nth-child(3) { background: var(--zone-automated); border-radius: 0 999px 999px 0; }
-.marker {
-  position: absolute;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
-  border-radius: 50%;
-  background: var(--tone, var(--neutral));
-  border: 2px solid var(--bg);
-  box-shadow: 0 0 0 1px var(--tone, var(--neutral));
-  transform: translateY(-50%);
-}
-.scale-labels { display: flex; margin-top: 6px; font-size: 11px; color: var(--muted); }
-.scale-labels span { min-width: 0; overflow: hidden; white-space: nowrap; }
-.scale-labels span:nth-child(2) { text-align: center; }
-.scale-labels span:nth-child(3) { text-align: right; }
-
-ul.signals { margin: 0; padding-left: 18px; }
-ul.signals li { margin: 3px 0; }
-
-.counts { display: grid; gap: 4px; margin: 8px 0 12px; }
-.count { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; background: var(--surface); }
-.count .num { min-width: 28px; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
-.count[data-flag="suspicious"] .num { color: var(--automated); }
-.count[data-flag="possibly_suspicious"] .num { color: var(--unclear); }
-.count[data-flag="typical"] .num { color: var(--muted); }
-
-.button {
-  display: inline-block;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--text);
-  color: var(--bg);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.button:hover { opacity: 0.88; }
-
-.empty { padding: 12px 0; }
-.empty h2 { margin: 0 0 6px; font-size: 15px; }
-.empty p { margin: 0; color: var(--muted); }
 
 .foot {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  border-top: 1px solid var(--border);
-  font-size: 12px;
-  color: var(--muted);
+  gap: var(--xbd-6);
+  padding: var(--xbd-3) var(--xbd-4);
+  border-top: 1px solid var(--xbd-rule);
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  color: var(--xbd-muted);
 }
 
-a { color: var(--accent); text-decoration: none; font-weight: 600; }
-a:hover { text-decoration: underline; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* ------------------------------------------------------------ shared atoms */
 
-.spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--border);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-  margin-bottom: 8px;
+/* An evidence mark: its length is its strength. Solid ink pushes toward
+   automated (or more signals); an outlined mark pushes toward a person.
+   A 1px baseline under the full column shows what 100% would be. */
+.xbd-mark-cell {
+  position: relative;
+  display: block;
+  width: var(--xbd-mark-col);
+  height: var(--xbd-mark-h);
+  flex: none;
 }
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+.xbd-mark-cell::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--xbd-rule-strong);
+}
+
+.xbd-mark {
+  display: block;
+  width: max(var(--xbd-len, 0%), 18px);
+  height: var(--xbd-mark-h);
+  border-radius: 1px;
+  background: var(--xbd-text);
+  transform-origin: left center;
+}
+
+.xbd-mark[data-dir="human"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--xbd-text);
+}
+
+/* "No signals" on a thread: a hairline, not a mark. */
+.xbd-mark[data-dir="none"] {
+  height: 1px;
+  margin-top: calc((var(--xbd-mark-h) - 1px) / 2);
+  border-radius: 0;
+  background: var(--xbd-muted);
+}
+
+/* ------------------------------------------------------------ the label */
+
+.label-title {
+  font-size: var(--xbd-size-title);
+  line-height: var(--xbd-lh-title);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.label-medium {
+  margin-top: var(--xbd-1);
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  color: var(--xbd-muted);
+}
+
+.label-note {
+  margin-top: var(--xbd-3);
+  font-size: var(--xbd-size-body);
+  line-height: var(--xbd-lh-body);
+  text-wrap: pretty;
+}
+
+/* Scale: a hairline track, the Unclear band in muted, an ink tick at the score. */
+.scale { margin-top: var(--xbd-4); }
+
+.scale-track {
+  position: relative;
+  height: 16px;
+}
+
+.scale-line,
+.scale-band {
+  position: absolute;
+  top: 7px;
+  height: 2px;
+}
+
+.scale-line {
+  left: 0;
+  right: 0;
+  background: var(--xbd-rule-strong);
+}
+
+.scale-band { background: var(--xbd-muted); }
+
+.scale-tick {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  background: var(--xbd-text);
+}
+
+.scale-ends {
+  position: relative;
+  height: var(--xbd-lh-small);
+  margin-top: var(--xbd-1);
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  color: var(--xbd-muted);
+  white-space: nowrap;
+}
+
+.scale-ends span { position: absolute; top: 0; }
+.scale-ends .end-person { left: 0; }
+.scale-ends .end-automation { right: 0; }
+.scale-ends .end-unclear { transform: translateX(-50%); }
+.scale-ends .end-unclear.is-placed { transform: none; }
+
+/* Evidence: term / value / mark. One grid so values and marks line up
+   across both groups; groups and rows inherit its columns via subgrid. */
+.evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--xbd-mark-col);
+  column-gap: var(--xbd-3);
+  row-gap: var(--xbd-2);
+  align-items: center;
+  margin-top: var(--xbd-4);
+  padding-top: var(--xbd-3);
+  border-top: 1px solid var(--xbd-rule);
+}
+
+.evidence-group,
+.evidence-group > dl,
+.evidence-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: var(--xbd-2);
+  align-items: center;
+}
+
+.evidence-group + .evidence-group { margin-top: var(--xbd-2); }
+
+.evidence-heading {
+  grid-column: 1 / -1;
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  font-weight: 700;
+  color: var(--xbd-text);
+}
+
+.evidence-row dt {
+  min-width: 0;
+  color: var(--xbd-muted);
+  overflow-wrap: anywhere;
+}
+
+.evidence-row .value {
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.evidence-empty {
+  grid-column: 1 / -1;
+  color: var(--xbd-muted);
+}
+
+.label-foot {
+  display: grid;
+  gap: var(--xbd-1);
+  margin-top: var(--xbd-4);
+  font-size: var(--xbd-size-small);
+  line-height: var(--xbd-lh-small);
+  color: var(--xbd-muted);
+}
+
+/* X's primary button: ink fill, page-colour text, fully rounded. */
+.primary {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-top: var(--xbd-4);
+  padding: 0 var(--xbd-4);
+  border: 0;
+  border-radius: 9999px;
+  background: var(--xbd-text);
+  color: var(--xbd-bg);
+  font: inherit;
+  font-size: var(--xbd-size-body);
+  line-height: var(--xbd-lh-body);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms var(--xbd-ease);
+}
+
+.primary:hover { background: color-mix(in srgb, var(--xbd-text) 88%, var(--xbd-bg)); }
+.primary:active { background: color-mix(in srgb, var(--xbd-text) 80%, var(--xbd-bg)); }
+
+/* ------------------------------------------------------------ messages */
+
+.message-title {
+  font-size: var(--xbd-size-sub);
+  line-height: var(--xbd-lh-sub);
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.message .label-note { margin-top: var(--xbd-2); }
+
+/* Loading: a quiet track with an ink segment sliding along it. */
+.loading-track {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  background: var(--xbd-rule-strong);
+}
+
+.loading-track::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 32%;
+  background: var(--xbd-text);
+  animation: xbd-slide 1400ms var(--xbd-ease) infinite;
+}
+
+.loading .label-note { margin-top: var(--xbd-3); }
+
+@keyframes xbd-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(320%); }
+}
+
+/* ------------------------------------------------------------ forced colours */
+
+/* Marks, the scale and the loading track are drawn with backgrounds, which
+   forced colours would erase; draw them in system colours instead, as the
+   profile panel does. */
+@media (forced-colors: active) {
+  .xbd-mark,
+  .scale-tick,
+  .scale-band,
+  .loading-track::after { forced-color-adjust: none; background: CanvasText; }
+
+  .scale-line,
+  .xbd-mark-cell::after,
+  .loading-track { forced-color-adjust: none; background: GrayText; }
+
+  .xbd-mark[data-dir="human"] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px CanvasText;
+  }
+
+  .xbd-mark[data-dir="none"] { background: GrayText; }
+
+  /* The ink fill is dropped in forced colours; the outline keeps it a button. */
+  .primary { border: 1px solid ButtonText; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-track::after { animation: none; }
+  .primary { transition: none; }
+}

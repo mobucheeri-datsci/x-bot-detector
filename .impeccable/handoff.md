@@ -13,7 +13,18 @@ State of the impeccable redesign of the extension UI, carried over from a cloud 
 - **Build path:** code-led (Operate surface).
 - **Telemetry:** the user chose "No, opt out".
 
-## The direction roll (not yet decided by the user)
+## Direction decision (2026-12-16)
+
+- **Chosen: Wall label** (assigned card, first hand). Direction contract is in `.impeccable/surfaces/extension-content-content-js.md`; the chosen sketch is `.impeccable/mocks/decision/assigned.html`.
+- The roll was reproduced locally. Same assignment and challengers; on this machine the seed reference reads `seed:bbbab54a2404916a`.
+- One re-roll was seen and passed over (window sticker, film rating box, boarding pass). The user does not want the usual.
+- **Built (2026-12-16):** profile panel, thread markers and card, floating summary, popup and report rebuilt in the wall-label direction. Stylesheet split: `extension/content/xbd.css` (tokens, shared atoms, panel) and `extension/content/xbd-thread.css` (thread). `DESIGN.md` and `.impeccable/design.json` written from the shipped build.
+- **Checked:** e2e, xpage unit tests and API tests pass. Three audits ran (accessibility, product truth, live-X robustness) and their confirmed findings are fixed. Then a finish review, fixes, and a verdict pass on the recaptures.
+- **Not checked:** marker placement and clipping on the real x.com (the fixtures only imitate its markup). A quick look on a live thread in Chrome is still owed.
+- **Left for the owner:** "Wrong score?" wording on unscored labels (organization, automated) may read better as "Wrong label?".
+- **Captures:** a capture script covering every theme and state was used from the session scratchpad; the e2e harness pattern in `tests/extension/e2e.cjs` reproduces it.
+
+## The direction roll (history)
 
 - `concept-seed --scope direction --mode operate` ran with seed key `55c64eb5112ea2558821e5376f7d07d8` (seed reference `seed:86151ecbe297aec2`). Reproduce the same hand with `--from 55c64eb5112ea2558821e5376f7d07d8 --candidate-count 7`.
 - Assigned index: 4.
@@ -35,7 +46,7 @@ State of the impeccable redesign of the extension UI, carried over from a cloud 
     - `brand-identity-canon-saville-catalog-sleeve`: nothing is said twice.
 - Cards to present: Wall label (assigned, raised), Context note (impeccable's pick, risk: most familiar and close enough to X's own Community Notes to imply X wrote it), Next-step sign (competitive challenger), The usual.
 
-## Known craft-floor issues in the current build
+## Craft-floor issues in the old build (all fixed in the redesign)
 
 - `.xbd-eyebrow` "Bot Detector" label above the verdict, and the "X Bot Detector" label above the report title (kicker ban).
 - `article[data-xbd-flag]` uses an inset colored bar down one side (side-bar ban).
