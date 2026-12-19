@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-  <title>X Bot Detector</title>
-  <!-- the work: ink edge, paper mat, untouched canvas -->
-  <rect x="0" y="0" width="12" height="11" fill="#0f1419"/>
-  <rect x="1" y="1" width="10" height="9" fill="#ffffff"/>
-  <rect x="3" y="3" width="6" height="5" fill="#cfd9de"/>
-  <!-- the label pinned at its lower-right corner: title and one mark -->
-  <rect x="5" y="8" width="11" height="8" fill="#0f1419"/>
-  <rect x="6" y="9" width="9" height="6" fill="#ffffff"/>
-  <rect x="7" y="10" width="6" height="2" fill="#0f1419"/>
-  <rect x="7" y="13" width="3" height="1" fill="#0f1419"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><title>X Bot Detector</title><path fill="#000000" d="M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z"/><rect x="6" y="2" width="4" height="1" fill="#ffffff"/><rect x="5" y="3" width="6" height="5" fill="#ffffff"/><rect x="6" y="8" width="4" height="1" fill="#ffffff"/><rect x="5" y="10" width="6" height="1" fill="#ffffff"/><rect x="4" y="11" width="8" height="1" fill="#ffffff"/><rect x="3" y="12" width="10" height="2" fill="#ffffff"/><rect x="1" y="3" width="14" height="1" fill="#1d9bf0"/><rect x="6" y="5" width="1" height="2" fill="#000000"/><rect x="9" y="5" width="1" height="2" fill="#000000"/></svg>
