@@ -49,3 +49,6 @@ README-copies/
 chrome-webstore-icons/
 chrome-webstore-imgs/
 *.zip
+
+# Model built by src/train_visible.py
+models/release/
