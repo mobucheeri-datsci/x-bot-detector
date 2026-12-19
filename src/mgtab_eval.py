@@ -92,10 +92,11 @@ def main():
     with open(out, "w") as f:
         json.dump(metrics, f, indent=2)
     print(f"\nsaved to {out}")
-    print(f"\nfor reference, MGTAB published baselines (Liu et al. 2023, arxiv:2301.01123):")
-    print(f"Random Forest: F1 around 0.84")
-    print(f"GCN: F1 around 0.86")
-    print(f"RGT: F1 around 0.89")
+    print("\nfor reference, MGTAB published baselines (Shi et al. 2023, arXiv:2301.01123, Table 5):")
+    print("Random Forest: F1 0.868")
+    print("GCN: F1 0.783")
+    print("RGT: F1 0.904")
+    print("These are approximate comparisons: the split here is 80/10/10 and the paper does not state how F1 is averaged.")
 
 if __name__ == "__main__":
     main()
