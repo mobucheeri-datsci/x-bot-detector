@@ -16,6 +16,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return false;
 });
 
+// Version 1.1.0 and earlier saved the most recent estimate here. Remove it on update.
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.storage.local.remove("last_analysis");
+});
+
 // ------------------------------------------------------------------ scoring
 
 // Only the fields the model uses are sent. No post text, display name or URL.
