@@ -1,4 +1,4 @@
-name: Bug Report
+name: Bug report
 description: Something broke or behaved unexpectedly in the extension
 title: "[Bug] "
 labels: ["bug"]
@@ -6,20 +6,20 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a bug. Please fill in as much detail as you can so I can reproduce it.
+        Thanks for reporting a bug. The more detail you add, the faster it can be reproduced.
 
-        Before submitting:
-        - Confirm you're on the latest version of the extension
-        - Refresh the X tab and try again
-        - Search existing issues to see if it's already reported
+        Before you submit:
+        - Check that you have the latest version of the extension.
+        - Reload the X tab and try again.
+        - Search the existing issues in case it is already reported.
 
   - type: textarea
     id: description
     attributes:
       label: What happened?
-      description: Describe the bug. What did you do, what did you expect, what actually happened?
+      description: What did you do, what did you expect, and what happened instead?
       placeholder: |
-        I visited a profile page and the side panel showed "API error 500" instead of a score.
+        I opened a profile and the panel said "No score right now" instead of an estimate.
     validations:
       required: true
 
@@ -28,24 +28,25 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Go to https://x.com/<username>
-        2. Wait for the side panel to load
-        3. Observe the er   
+        1. Go to https://x.com/example_account
+        2. Wait for the panel under the profile header
+        3. See the message
     validations:
       required: true
 
   - type: input
     id: url
     attributes:
-    attributesRL    attributesen         description: The X profile or thread URL, or "all profiles" if it's everywhere
-      placeholder: https://x.com/elonmusk
+      label: Page where it happened
+      description: The profile or post URL, or "every profile" if it happens everywhere.
+      placeholder: https://x.com/example_account
 
   - type: input
     id: browser
     attributes:
-      label: Browser version
-      description: From Chrome menu, About Google Chrome
-      placeholder: "Chrome 130.0.6723.92"
+      label: Browser and version
+      description: For example from the Chrome menu, About Google Chrome.
+      placeholder: Chrome 143 or Brave 1.85
     validations:
       required: true
 
@@ -53,25 +54,33 @@ body:
     id: ext_version
     attributes:
       label: Extension version
-      description: From chrome://extensions, click Details on X Bot Detector
-      placeholder: "1.0.0"
+      description: From chrome://extensions, under X Bot Detector.
+      placeholder: "1.2.0"
     validations:
       required: true
+
+  - type: input
+    id: x_language
+    attributes:
+      label: X display language
+      description: Some page reading depends on the language X is shown in.
+      placeholder: English
 
   - type: input
     id: os
     attributes:
       label: Operating system
-      placeholder: "macOS 15.1, Windows 11, Ubuntu 24.04, etc."
+      placeholder: macOS 26, Windows 11, Ubuntu 24.04
 
-     ype: textarea
+  - type: textarea
     id: console
     attributes:
-      label:       label:         description: Right-click on the X page, Inspect, Console tab. Copy any red error line      label:       label: [bot-detector].
+      label: Console errors
+      description: Right-click the X page, choose Inspect, open the Console tab, and copy any red error lines.
       render: shell
 
   - type: textarea
     id: screenshot
     attributes:
       label: Screenshot
-      description: Drag a screenshot into this box if it helps.
+      description: Drag a screenshot into this box if it helps. Please blur handles of accounts that are not part of the problem.
