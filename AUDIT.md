@@ -4,6 +4,17 @@ Date: December 16, 2026
 Scope: the full repository at commit `3221da6`, the live backend at `mobucheeri-twitter-bot-detector.hf.space`, the files in the Hugging Face Space, and the training dataset.
 Status: investigation only. No code was changed.
 
+## Update, December 19, 2026
+
+Three things learned after this report was first written change how parts of it read:
+
+- **CNN is in the training data, labeled "bot".** So are 8 more of the 10 benchmark organizations that appear in the data, among them Reuters, the New York Times and BBC World. Among verified accounts with over 1 million followers that post more than 30 times a day, 57% are labeled bot. Section 2.2's mechanism still holds, since the dropped likes field is what pushed CNN to 89. But the deeper cause is that the data defines "bot" as automated posting, which most large organizations do. Version 2 does not score gold or grey checkmark accounts for this reason.
+- **The live page check in section 2.1 was run.** X removed almost all `data-testid` hooks, which confirmed that the profile scraper was half blind and the thread scanner found nothing.
+- **Tier 1 status.** Items 1.1 to 1.6, 1.8 and 1.9 are built on branch `mb/tier1-fixes` with tests. Item 1.7 (documentation) is done. Still open:
+  - Deploying the backend. It needs the `HF_TOKEN` secret and a merge to `main`.
+  - Reading bio and checkmark color, which blocks the 1.2.0 release. Until the checkmark is read, 7 of the 50 benchmark organizations come out "Posts like an automated account".
+  - The interface redesign, now in progress.
+
 ## 0. Executive summary
 
 The project has a good story and real users, but five findings change the priority order of everything else. Each one was reproduced or observed on the live site, not inferred.
