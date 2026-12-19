@@ -13,7 +13,7 @@ Three things learned after this report was first written change how parts of it 
 - **Tier 1 status.** Items 1.1 to 1.6, 1.8 and 1.9 are built on branch `mb/tier1-fixes` with tests. Item 1.7 (documentation) is done. Still open:
   - Deploying the backend. It needs the `HF_TOKEN` secret and a merge to `main`.
   - Reading bio and checkmark color, which blocks the 1.2.0 release. Until the checkmark is read, 7 of the 50 benchmark organizations come out "Posts like an automated account".
-  - The interface redesign, now in progress.
+- **Interface.** The extension's interface was redesigned after this report: a closed-by-default label on profiles, text markers on replies, and no colored verdict badges. The design system is in `DESIGN.md`, and the logo is new. Still unchecked: marker placement on the live x.com, which so far was only tested on fixture pages.
 
 ## 0. Executive summary
 

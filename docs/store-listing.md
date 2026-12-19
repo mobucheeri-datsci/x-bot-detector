@@ -10,20 +10,30 @@ See whether an X account posts like automation, with the reasons shown. Thread c
 
 X Bot Detector gives you a second opinion on the X profile or thread you are reading.
 
-On a profile, a small panel shows one of these estimates, with the signals behind it one tap away:
+On a profile, one quiet line under the header shows one of these estimates. Click it to open a small label with the evidence behind it:
 - Posts like a person
 - Unclear
 - Posts like an automated account
 - Verified organization (gold and grey checkmarks are not scored)
 - Not enough data
 
-On a post with replies, the extension checks the replies in your browser and marks the ones with signals, such as the same text posted by several accounts, or phrases chatbots use about themselves. A full report opens in its own tab.
+On a post with replies, the extension checks the replies in your browser and adds a small "Strong signals" or "Weak signals" marker to the ones that have them, such as the same text posted by several accounts, or phrases chatbots use about themselves. A full report opens in its own tab.
+
+It is designed to look like part of X, in light, dim and dark themes, with no alarming colors.
 
 What it uses: the follower, following and post counts and the join date shown on the profile. These are sent to the project's scoring service to compute the estimate. Thread checks never leave your browser. Nothing about you is collected.
 
 An estimate is not a verdict. It is weakest on small personal accounts and on very new accounts, and it will sometimes be wrong. Every panel links to a form for reporting a wrong estimate.
 
 Open source: https://github.com/mobucheeri-datsci/x-bot-detector
+
+## Images to replace
+
+The listing's images still show version 1.1.0 and the old icon.
+
+- **Store icon:** `extension/icons/icon128.png`, the new logo.
+- **Screenshots (1280x800 or 640x400):** the closed line on a profile, the opened label, a thread with markers and the floating summary, and the report. Take them on real X pages and blur handles of accounts that are not public organizations.
+- **Small promo tile (440x280), if used:** the logo on black, from `assets/logo/master.svg`.
 
 ## Single purpose
 

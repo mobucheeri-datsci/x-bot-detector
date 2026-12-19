@@ -65,7 +65,7 @@ body:
     id: reasons_shown
     attributes:
       label: Reasons the extension listed
-      description: Copy the lines under "Why this score", if you opened it.
+      description: Open the label on the profile and copy the lines under "Toward automated" and "Toward person".
       placeholder: |
-        Toward automated: posts per day since joining, 59.5/day
-        Toward person: account age, 19.8 yrs
+        Toward automated: Posts per day since joining, 59.4/day
+        Toward person: Account age, 19.9 yrs

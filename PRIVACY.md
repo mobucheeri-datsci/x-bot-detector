@@ -59,7 +59,7 @@ On first use the extension gets a random access key from the scoring service and
 
 ## 6. What is stored on your device
 
-The extension uses Chrome's extension storage, which other sites and extensions cannot read.
+The extension keeps its data in Chrome's extension storage, which other sites and extensions cannot read. One display preference is kept in the X tab itself.
 
 | What | Where | How long |
 |---|---|---|
@@ -67,6 +67,7 @@ The extension uses Chrome's extension storage, which other sites and extensions 
 | Recent estimates: the fields sent in section 4 and the estimate returned | `chrome.storage.local` | Used for 6 hours. At most 300 are kept, and the oldest are removed first |
 | "Verified since" and "Connected via" for profiles whose About page you opened | `chrome.storage.local` | Until you uninstall or clear extension data |
 | Thread reports you open | `chrome.storage.session` | Until you close the browser |
+| Whether you folded the thread summary. A single on or off flag with no account data | The X tab's session storage | Until you close the tab |
 
 Thread report data is passed through session storage, not the address bar, so handles do not end up in your browser history.
 

@@ -1,3 +1,5 @@
+<img src="assets/logo/master.svg" alt="X Bot Detector logo: a profile silhouette with a blue scan line across it" width="96">
+
 # X Bot Detector
 
 A browser extension that tells you, on the X profile or thread you are reading, whether an account posts like automation, and shows the reasons behind every estimate.
@@ -6,7 +8,7 @@ A browser extension that tells you, on the X profile or thread you are reading, 
 
 ## What it does
 
-**On a profile.** A small panel under the profile header gives a plain-language estimate:
+**On a profile.** One quiet line under the profile header gives a plain-language estimate and its score, such as "Unclear, 88 of 100". It opens on click into a small label with the reasons:
 
 | Label | Meaning |
 |---|---|
@@ -16,16 +18,19 @@ A browser extension that tells you, on the X profile or thread you are reading, 
 | Verified organization | A gold or grey checkmark. Organizations often post through scheduling tools, so they are not scored |
 | Not enough data | Too little of the profile was visible to score it |
 
-"Why this score" lists the signals behind the estimate, such as follows 4,812 accounts while 38 follow back, or about 74 posts a day since joining. An estimate is a second opinion, never a verdict, and every panel links to a form for reporting a wrong one.
+The opened label shows the evidence in two groups, "Toward automated" and "Toward person". Each line names a fact, such as 59 posts a day since joining, and a mark whose length shows how much that fact counted. The label also says which fields were not visible and so not used. An estimate is a second opinion, never a verdict, and every label links to a form for reporting a wrong one.
 
-**On a thread.** Replies are checked in your browser, and nothing from the thread is sent anywhere. A marker appears only on replies with a signal:
+**On a thread.** Replies are checked in your browser, and nothing from the thread is sent anywhere. A small text marker, "Strong signals" or "Weak signals", appears after the handle only on replies that have one. Clicking it shows the reasons:
 
 - The same text posted by several different accounts in the thread.
 - Phrases chatbots use about themselves, such as "as an AI language model".
 - Handles that look auto-suggested, which counts only as weak evidence.
-- Community Notes on a reply, shown as a fact.
 
-A summary panel counts the accounts with strong, weak or no signals, and a full report opens in its own tab.
+A Community Note on a reply is shown as a fact, not counted as a signal.
+
+A floating summary counts the accounts with strong, weak or no signals, steps through the flagged replies, and folds away. A full report opens in its own tab.
+
+**The look.** The interface is designed to read as part of X. It uses X's own type and its light, dim and dark colors, with no colored badges, gauges or tinted rows. The design system is recorded in [DESIGN.md](DESIGN.md).
 
 ## How it works
 
@@ -117,10 +122,11 @@ Other scripts:
 x-bot-detector/
 ├── extension/            Manifest V3 extension
 │   ├── lib/              page reading (xpage.js) and theme detection
-│   ├── content/          profile panel, thread checks, injected styles
+│   ├── content/          profile label, thread checks, injected styles (xbd.css, xbd-thread.css)
 │   ├── background/       service worker: API calls, cache, report tabs
 │   ├── popup/
-│   └── report/
+│   ├── report/
+│   └── icons/            16, 32, 48 and 128 pixel icons
 ├── api/app.py            FastAPI service
 ├── src/
 │   ├── features.py       the 19 model features, shared by training and serving
@@ -130,8 +136,11 @@ x-bot-detector/
 │   └── ...               version 1 research code
 ├── tests/                pytest suites and extension tests
 ├── notebooks/analysis.ipynb
+├── assets/logo/          logo sources (master.svg, small.svg)
+├── docs/store-listing.md draft Chrome Web Store text
 ├── Dockerfile            two-stage build that trains, checks and serves
-├── AUDIT.md  MODEL_CARD.md  PRIVACY.md  SECURITY.md  PRODUCT.md
+├── AUDIT.md  MODEL_CARD.md  PRIVACY.md  SECURITY.md
+├── PRODUCT.md  DESIGN.md product brief and design system
 └── .github/              CI, deployment and issue forms
 ```
 
@@ -162,7 +171,7 @@ The source code is released under the [MIT License](LICENSE). Copyright (c) 2026
 | GloVe Twitter vectors (Stanford NLP) | Not included. Version 1 research only. | Public Domain Dedication and License v1.0. |
 | all-MiniLM-L6-v2 (Sentence-Transformers) | Not included. Version 1 ablation only. | Apache-2.0. |
 | Trained XGBoost model | Built from source by the Hugging Face Space, not stored in this repository. | See below. |
-| Extension icons | Created by the author with the help of an AI assistant. | MIT, with the project. |
+| Logo and extension icons | Original artwork for this project. Sources are in `assets/logo/`. | MIT, with the project. |
 
 The trained model is fitted on data declared CC BY-SA 3.0. Whether ShareAlike applies to a trained model is unsettled, so the model is not released under the MIT License. If you redistribute it, credit the dataset and keep it under CC BY-SA 3.0 terms.
 
